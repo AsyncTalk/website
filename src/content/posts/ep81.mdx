@@ -1,0 +1,81 @@
+---
+type: podcast-episode
+status: published
+slug: /posts/ep81
+guid: 81
+title: "EP81 AI Sandbox：给 AI 一台用完就丢的电脑"
+subtitle: "AI Sandbox：给 AI 一台用完就丢的电脑"
+publicationDate: 2026-12-01
+author: AnnatarHe
+season: 3
+episodeNumber: 81
+episodeType: full
+excerpt: "AI Agent 缺的最后一块是 Sandbox：一台按需拉起、用完就丢的小电脑。聊它为什么在 AI 时代突然火起来、Sandbox 加 Harness 怎样交付结果、Rawback 的 AI vlog 工作流、它为什么能狠狠超卖，以及国内做 Sandbox 服务的合规难题。"
+url: https://asynctalk.com/posts/ep81
+size: 0
+duration: 525
+explicit: false
+xyzLink: ""
+youtubeId: ""
+biliUrl: ""
+srt: /subtitles/ep81.srt
+categories:
+    - AISandbox
+    - Sandbox
+    - AIAgent
+    - CodingAgent
+    - Harness
+    - ClaudeCode
+    - Codex
+    - ManagedAgents
+    - E2B
+    - microVM
+    - 云计算
+    - 人工智能
+    - AsyncTalk
+timeline:
+    - time: "00:00"
+      title: "开场：从 YoooClaw 说起"
+    - time: "01:08"
+      title: "Sandbox 是什么"
+    - time: "02:41"
+      title: "Sandbox × Harness：交付结果"
+    - time: "03:21"
+      title: "实战：Rawback 的 AI Vlog 工作流"
+    - time: "04:58"
+      title: "好生意：狠狠超卖"
+    - time: "05:47"
+      title: "都有谁在做"
+    - time: "06:31"
+      title: "你现在该做什么"
+    - time: "07:40"
+      title: "国内的现实"
+    - time: "08:05"
+      title: "结语：Sandbox 就像浏览器"
+credit: "BGM：“Enthusiast” by Tours · Free Music Archive · CC BY 3.0"
+---
+
+### 📕 Shownotes
+
+之前我们聊过 YoooClaw，它调用 OpenClaw 来执行动作，在当时是很不错的方案，但只能做很短的任务。现在 Agent 能力和模型能力都在增强，Harness 方案也成熟了，AI 能做的任务越来越长、越来越大：有人只花 11 天就用 Rust 把 Bun 完全重写了一遍。如果你关注最前沿的 AI 发展，一定绕不开现在最火的一个话题：Sandbox。
+
+**这期聊了**
+
+- **Sandbox 是什么**：最简单的理解是一个 Docker container。代码进去执行，产物交还给用户，然后整个环境丢掉
+- **为什么 AI 时代它突然重要了**：以前很少有用户愿意自己写代码，现在连专业程序员都很少手写代码了。想确认 AI 写的代码可信，唯一的办法是让它跑一遍，看输入和结果是否符合预期，这也能防住 Prompt 被恶意注入带来的风险
+- **真正的魅力：交付结果**：安全并不是 Sandbox 最大的魅力。AI 生成代码、在 Sandbox 里执行、再结合 Coding Agent 组成一套 Harness，最后把结果交付给用户，这才是它如此繁荣的原因
+- **实战：Rawback 的 AI vlog 工作流**：用户上传旅行时拍的几千张照片和视频，生成一段旅行 vlog。自己用 Claude Code 或 Codex 调 FFmpeg 和 AI 工具没问题，但要 scale 给所有用户，不可信的代码和更高的性能要求都得交给 Sandbox
+- **为什么是好生意**：Sandbox 按需拉起、用完就丢，比靠超卖赚钱的 AWS EC2 还能狠狠超卖，再加上资本要求短期内拿到用户，各家都在疯狂做推广
+- **都有谁在做**：E2B、Daytona、Modal 等至少 30 个项目在推 Sandbox，不少厂商还从 CI 切入，因为 CI 同样是拉取代码、执行、交付给用户
+- **你现在该做什么**：先了解这些 Sandbox 服务；在海外可以考虑自己做一个，方案已经比较齐全；做 Agent 开发的话，一定要读读 Anthropic Managed Agents 的文档，学习它的设计
+- **国内的现实**：难的不是技术，是合规，Sandbox 服务在国内还比较受限，但潜力依然很大
+
+在我看来，Sandbox 之于 AI，就像浏览器之于 Web 开发，是中间最核心的一块。你会自己造一个 Sandbox 服务，还是直接接入现成的服务？欢迎在评论区聊聊；如果你自建了 Sandbox 服务，也欢迎留下项目地址。
+
+### 🔗 参考链接
+
+- [Sandbox 调研报告（2026.11）](https://cedar-ferry-6bys.here.now/)
+- [Claude Managed Agents 文档](https://platform.claude.com/docs/en/managed-agents/overview)
+- [Claude Managed Agents：Self-hosted sandboxes](https://platform.claude.com/docs/en/managed-agents/self-hosted-sandboxes)
+- [EP72 YoooClaw：给 AI 一具身体](/posts/ep72/)
+- [EP80 Personal Agent: 生产力的下一个飞跃](/posts/ep80/)
