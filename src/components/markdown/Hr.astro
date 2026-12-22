@@ -1,9 +1,14 @@
 ---
 interface Props {
   className?: string;
+  // Draws in from the left. Left off in the shownotes, where nothing moves.
+  draw?: boolean;
 }
 
-const { className } = Astro.props;
+const { className, draw = false } = Astro.props;
 ---
 
-<hr class={`at-rule my-8 rounded ${className ?? ""}`} />
+<hr
+  class={`at-rule my-8 rounded ${className ?? ""}`}
+  data-in={draw ? "rule" : undefined}
+/>

@@ -2,7 +2,8 @@
 import PageLayout from "../layouts/Layout.astro";
 import SEOTags from "../components/seo/seo-tags.astro";
 import ChannelLogo from "../components/ChannelLogo.astro";
-import { authors, socialLinks } from "../constants";
+import OutArrow from "../components/OutArrow.astro";
+import { authors, channelColors, socialLinks } from "../constants";
 
 const title = "联系我们｜AsyncTalk";
 const description =
@@ -54,13 +55,12 @@ const description =
                   href={link.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  class="flex items-center gap-3 rounded-xl border border-line px-4 py-3 text-ink transition-colors duration-150 hover:border-primary"
+                  class="at-card flex items-center gap-3 rounded-xl border border-line px-4 py-3 text-ink"
+                  style={`--brand:${channelColors[link.type]}`}
                 >
                   <ChannelLogo type={link.type} class="size-8 rounded-md" />
                   <span class="min-w-0 flex-1">{link.label}</span>
-                  <span aria-hidden="true" class="text-primary">
-                    ↗
-                  </span>
+                  <span class="text-primary"><OutArrow /></span>
                 </a>
               </li>
             ))
@@ -70,10 +70,10 @@ const description =
               href="https://x.com/AsyncTalk"
               target="_blank"
               rel="noopener noreferrer"
-              class="flex items-center gap-3 rounded-xl border border-line px-4 py-3 text-ink transition-colors duration-150 hover:border-primary"
+              class="at-card flex items-center gap-3 rounded-xl border border-line px-4 py-3 text-ink"
             >
               <span class="min-w-0 flex-1">X（@asynctalk）</span>
-              <span aria-hidden="true" class="text-primary">↗</span>
+              <span class="text-primary"><OutArrow /></span>
             </a>
           </li>
         </ul>

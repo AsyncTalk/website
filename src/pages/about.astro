@@ -2,7 +2,8 @@
 import PageLayout from "../layouts/Layout.astro";
 import SEOTags from "../components/seo/seo-tags.astro";
 import ChannelLogo from "../components/ChannelLogo.astro";
-import { authors, listenChannels } from "../constants";
+import OutArrow from "../components/OutArrow.astro";
+import { authors, channelColors, listenChannels } from "../constants";
 
 const title = "关于｜AsyncTalk";
 const description =
@@ -79,16 +80,15 @@ const description =
                   href={channel.link}
                   target={channel.link.startsWith("http") ? "_blank" : undefined}
                   rel={channel.link.startsWith("http") ? "noopener noreferrer" : undefined}
-                  class="flex items-center gap-3 rounded-xl border border-line px-4 py-3 text-ink transition-colors duration-150 hover:border-primary"
+                  class="at-card flex items-center gap-3 rounded-xl border border-line px-4 py-3 text-ink"
+                  style={`--brand:${channelColors[channel.type]}`}
                 >
                   <ChannelLogo type={channel.type} class="size-8 rounded-md" />
                   <span class="flex min-w-0 flex-1 flex-col leading-normal">
                     <span>{channel.title}</span>
                     <span class="text-xs text-mute">{channel.kind}</span>
                   </span>
-                  <span aria-hidden="true" class="text-primary">
-                    ↗
-                  </span>
+                  <span class="text-primary"><OutArrow /></span>
                 </a>
               </li>
             ))

@@ -9,11 +9,15 @@ interface Props {
 const { cover, title } = Astro.props;
 ---
 
-<Image
-  src={cover}
-  alt={`${title} 节目封面`}
-  widths={[200, 300, 400, 600]}
-  sizes="(min-width: 768px) 300px, 200px"
-  loading="eager"
-  class="h-auto w-[200px] shrink-0 rounded-xl shadow-cover md:w-[300px]"
-/>
+<div class="at-tilt w-[200px] md:w-[300px]">
+  <span class="at-tilt-face at-cover-main">
+    <Image
+      src={cover}
+      alt={`${title} 节目封面`}
+      widths={[200, 300, 400, 600]}
+      sizes="(min-width: 768px) 300px, 200px"
+      loading="eager"
+      class="h-auto w-full"
+    />
+  </span>
+</div>

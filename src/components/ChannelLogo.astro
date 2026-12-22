@@ -59,7 +59,10 @@ const mark = marks[type];
 
 <span
   aria-hidden="true"
-  class:list={["block shrink-0 overflow-hidden ring-1 ring-line", className]}
+  class:list={[
+    "at-tile block shrink-0 overflow-hidden ring-1 ring-line",
+    className,
+  ]}
 >
   {
     "image" in mark ? (

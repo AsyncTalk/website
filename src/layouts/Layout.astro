@@ -1,8 +1,10 @@
 ---
 import "../global.css";
+import "../motion.css";
 
 import Layout2 from "../components/layout.astro";
 import WebMCP from "../components/WebMCP.astro";
+import PageTransitions from "../components/PageTransitions.astro";
 ---
 
 <!doctype html>
@@ -27,6 +29,7 @@ import WebMCP from "../components/WebMCP.astro";
     <link rel="manifest" href="/site.webmanifest" />
     <meta name="generator" content={Astro.generator} />
     <meta name="google-adsense-account" content="ca-pub-4489403687940405" />
+    <PageTransitions />
     <WebMCP />
     <link
       rel="alternate"
@@ -46,5 +49,8 @@ import WebMCP from "../components/WebMCP.astro";
     <Layout2>
       <slot />
     </Layout2>
+    <script>
+      import "../scripts/motion";
+    </script>
   </body>
 </html>

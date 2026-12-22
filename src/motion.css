@@ -1,0 +1,889 @@
+/*
+ * Motion. Everything that moves lives here; the scripts in src/scripts only set
+ * custom properties and data attributes. Movement sits inside
+ * `prefers-reduced-motion: no-preference`; outside it, hover and focus change
+ * colour only. Nothing loops on its own once a page has settled.
+ */
+:root {
+  --at-settle: cubic-bezier(0.2, 0.75, 0.15, 1);
+}
+
+/* ---- Between pages: the cover travels, the rest cross-fades ---- */
+/* PageTransitions.astro turns this on, and names the covers on other pages for one
+   navigation. */
+.at-cover-main {
+  view-transition-name: at-cover;
+}
+
+::view-transition {
+  background: var(--at-bg);
+}
+
+::view-transition-group(at-cover) {
+  animation-duration: 0.55s;
+  animation-timing-function: var(--at-settle);
+}
+
+::view-transition-old(root),
+::view-transition-old(at-cover):only-child {
+  animation: at-page-out 0.16s ease-out both;
+}
+
+::view-transition-new(root),
+::view-transition-new(at-cover):only-child {
+  animation: at-page-in 0.38s 0.1s ease-out both;
+}
+
+@keyframes at-page-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes at-page-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* ---- Entrances: `data-in` names the move, `--d` delays it ----
+ * They play on load. src/scripts/motion.ts holds the ones below the fold
+ * (`data-wait`) until they first scroll into view. */
+@media (prefers-reduced-motion: no-preference) {
+  [data-in="rise"] {
+    animation: at-rise 0.6s var(--at-settle) var(--d, 0ms) backwards;
+  }
+
+  [data-in="pop"] {
+    animation: at-pop 0.35s var(--at-settle) var(--d, 0ms) backwards;
+  }
+
+  [data-in="cover"] {
+    animation: at-cover-in 0.8s var(--at-settle) var(--d, 0ms) backwards;
+  }
+
+  [data-in="wipe"] {
+    animation: at-wipe 1s var(--at-settle) var(--d, 0ms) backwards;
+  }
+
+  .at-rule[data-in="rule"]::before {
+    animation: at-draw 0.9s var(--at-settle) var(--d, 0ms) backwards;
+  }
+
+  .at-rule[data-in="rule"]::after {
+    animation: at-bead 1.3s var(--at-settle) var(--d, 0ms) backwards;
+  }
+
+  [data-in][data-wait] {
+    animation: none;
+    opacity: 0;
+  }
+
+  .at-rule[data-in][data-wait]::before,
+  .at-rule[data-in][data-wait]::after {
+    animation: none;
+  }
+}
+
+/* Coming back with the browser's Back button: the page is simply there again. */
+[data-arrival="back"] [data-in],
+[data-arrival="back"] .at-rule[data-in]::before,
+[data-arrival="back"] .at-rule[data-in]::after {
+  animation: none;
+}
+
+@media print {
+  [data-in][data-wait] {
+    opacity: 1;
+  }
+}
+
+@keyframes at-rise {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+}
+
+@keyframes at-pop {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.94);
+  }
+}
+
+@keyframes at-cover-in {
+  from {
+    opacity: 0;
+    transform: translateY(26px) scale(0.97);
+  }
+}
+
+@keyframes at-wipe {
+  from {
+    clip-path: inset(-10% 100% -10% 0);
+  }
+
+  to {
+    clip-path: inset(-10% -2% -10% 0);
+  }
+}
+
+@keyframes at-draw {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes at-bead {
+  from {
+    left: 0;
+    opacity: 0;
+  }
+
+  20% {
+    opacity: 1;
+  }
+
+  to {
+    left: calc(100% - 90px);
+    opacity: 0;
+  }
+}
+
+/* The section rule draws from the left with a point of light running along it. */
+.at-rule[data-in="rule"] {
+  position: relative;
+  overflow: visible;
+  background-image: none;
+}
+
+.at-rule[data-in="rule"]::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: linear-gradient(
+    to right,
+    var(--at-primary-color-light) 0%,
+    var(--at-primary-color) 50%,
+    var(--at-primary-color-light) 100%
+  );
+  transform-origin: 0 50%;
+}
+
+.at-rule[data-in="rule"]::after {
+  content: "";
+  position: absolute;
+  top: -1px;
+  left: 0;
+  width: 90px;
+  height: 3px;
+  border-radius: 3px;
+  background: linear-gradient(to right, transparent, var(--at-primary-color));
+  opacity: 0;
+}
+
+/* ---- Home: wordmark ---- */
+.at-word {
+  --word: var(--word-light);
+  position: relative;
+  width: 100%;
+  max-width: 500px;
+  aspect-ratio: 1035 / 236;
+  user-select: none;
+}
+
+@media (prefers-color-scheme: dark) {
+  .at-word {
+    --word: var(--word-dark);
+  }
+}
+
+.at-word span {
+  display: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* The whole image stays for its alt text; the letters are painted over it. */
+  .at-word img {
+    opacity: 0;
+  }
+
+  .at-word span {
+    display: block;
+    position: absolute;
+    inset: 0;
+    background: var(--word) center / 100% 100% no-repeat;
+    clip-path: inset(-8% var(--r) -8% var(--l));
+    transform-origin: var(--o) 70%;
+    animation: at-letter 0.64s calc(120ms + var(--at)) backwards;
+  }
+
+  /* Only the first page of a visit plays the opening. */
+  [data-arrival] .at-word span,
+  [data-arrival] .at-hero [data-in] {
+    animation: none;
+  }
+}
+
+@keyframes at-letter {
+  from {
+    opacity: 0;
+    transform: translateY(42%) rotate(var(--deg)) scale(0.9);
+    animation-timing-function: cubic-bezier(0.3, 0.6, 0.6, 1);
+  }
+
+  28% {
+    opacity: 1;
+    transform: translateY(-5%) rotate(calc(var(--deg) / -6));
+    animation-timing-function: cubic-bezier(0.3, 0.1, 0.2, 1);
+  }
+}
+
+/* ---- Home: the code artwork, drawn by src/scripts/home.ts ---- */
+.at-field {
+  mask-image:
+    linear-gradient(to left, #000 45%, transparent),
+    linear-gradient(to bottom, #000 60%, transparent);
+  mask-composite: intersect;
+}
+
+.at-field :is(canvas, img) {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.at-field :is(.at-field-soft, img) {
+  opacity: 0.3;
+  filter: blur(3px);
+}
+
+@media (width >= 64rem) {
+  .at-field :is(.at-field-soft, img) {
+    opacity: 0.6;
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  .at-field :is(.at-field-soft, img) {
+    opacity: 0.25;
+  }
+
+  @media (width >= 64rem) {
+    .at-field :is(.at-field-soft, img) {
+      opacity: 0.5;
+    }
+  }
+}
+
+/* ---- Listen button: the fill opens where the pointer came in ---- */
+.at-play {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+
+.at-play :is(.at-play-ring, .at-play-bars) {
+  opacity: 0;
+}
+
+.at-play :is(.at-play-triangle, .at-play-bars) {
+  transform-origin: 12px 12px;
+}
+
+.at-play-bars rect {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .at-play {
+    transition: background-color 0.15s;
+  }
+
+  .at-play:is(:hover, :focus-visible) {
+    background-color: var(--at-primary-color-light);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .at-play {
+    transition: scale 0.15s;
+  }
+
+  .at-play:active {
+    scale: 0.98;
+  }
+
+  .at-play::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--at-primary-color-light);
+    clip-path: circle(0 at var(--mx, 40px) var(--my, 50%));
+    transition: clip-path 0.6s var(--at-settle);
+  }
+
+  .at-play:is(:hover, :focus-visible)::before {
+    clip-path: circle(140% at var(--mx, 40px) var(--my, 50%));
+  }
+
+  .at-play :is(.at-play-triangle, .at-play-bars) {
+    transition:
+      opacity 0.15s,
+      transform 0.35s var(--at-settle);
+  }
+
+  .at-play-bars {
+    transform: scale(0.6);
+  }
+
+  .at-play:is(:hover, :focus-visible) .at-play-triangle {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+
+  .at-play:is(:hover, :focus-visible) .at-play-bars {
+    opacity: 1;
+    transform: none;
+  }
+
+  .at-play:is(:hover, :focus-visible) .at-play-bars rect {
+    animation: at-level 0.7s ease-in-out infinite alternate;
+  }
+
+  .at-play .at-play-rim {
+    opacity: 0.45;
+  }
+
+  .at-play .at-play-ring {
+    opacity: 1;
+    stroke-dasharray: 57;
+    stroke-dashoffset: 57;
+    transform: rotate(-90deg);
+    transform-origin: 12px 12px;
+    transition: stroke-dashoffset 0.9s var(--at-settle);
+  }
+
+  .at-play:is(:hover, :focus-visible) .at-play-ring {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes at-level {
+  from {
+    transform: scaleY(0.35);
+  }
+}
+
+/* ---- Links: underline draws in, arrows move the way they point ---- */
+.at-ul {
+  background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px
+    no-repeat;
+}
+
+:is(a, button):is(:hover, :focus-visible) .at-ul {
+  background-size: 100% 1px;
+}
+
+.at-out {
+  display: inline-grid;
+  overflow: hidden;
+  line-height: 1.2;
+}
+
+.at-out i {
+  grid-area: 1 / 1;
+  font-style: normal;
+}
+
+.at-out i + i {
+  transform: translate(-110%, 110%);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .at-ul {
+    transition: background-size 0.35s var(--at-settle);
+  }
+
+  .at-arrow {
+    display: inline-block;
+    transition: transform 0.35s var(--at-settle);
+  }
+
+  a:is(:hover, :focus-visible) .at-arrow {
+    transform: translateX(5px);
+  }
+
+  a:is(:hover, :focus-visible) .at-arrow-back {
+    transform: translateX(-5px);
+  }
+
+  .at-out i {
+    transition: transform 0.35s var(--at-settle);
+  }
+
+  a:is(:hover, :focus-visible) .at-out i {
+    transform: translate(110%, -110%);
+  }
+
+  a:is(:hover, :focus-visible) .at-out i + i {
+    transform: none;
+  }
+}
+
+/* ---- Covers tilt towards the pointer, with a soft reflection ---- */
+.at-tilt {
+  display: block;
+  flex-shrink: 0;
+  perspective: 900px;
+}
+
+.at-tilt-face {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  border-radius: 0.75rem;
+  box-shadow: var(--at-cover-shadow);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .at-tilt-face {
+    transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+    transition: transform 0.6s var(--at-settle);
+  }
+
+  .at-tilt[data-on] .at-tilt-face {
+    transition: transform 0.12s linear;
+  }
+
+  .at-tilt-face::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(
+      260px circle at var(--gx, 50%) var(--gy, 0%),
+      rgb(255 255 255 / 0.26),
+      transparent 65%
+    );
+    opacity: 0;
+    transition: opacity 0.35s;
+  }
+
+  .at-tilt[data-on] .at-tilt-face::after {
+    opacity: 1;
+  }
+}
+
+/* ---- Cards: the border lights up under the pointer ---- */
+.at-card {
+  position: relative;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .at-card {
+    transition: border-color 0.15s;
+  }
+
+  .at-card:is(:hover, :focus-visible) {
+    border-color: var(--brand, var(--at-primary-color));
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .at-card::before {
+    content: "";
+    position: absolute;
+    inset: -1px;
+    padding: 1px;
+    border-radius: inherit;
+    pointer-events: none;
+    background: radial-gradient(
+      220px circle at var(--mx, 50%) var(--my, 50%),
+      var(--brand, var(--at-primary-color)),
+      transparent 72%
+    );
+    mask:
+      linear-gradient(#000 0 0) content-box exclude,
+      linear-gradient(#000 0 0);
+    opacity: 0;
+    transition: opacity 0.35s;
+  }
+
+  .at-card:is(:hover, :focus-visible)::before {
+    opacity: 1;
+  }
+
+  .at-card :is(.at-tile, .at-thumb img) {
+    transition: transform 0.6s var(--at-settle);
+  }
+
+  .at-card:hover .at-tile {
+    transform: scale(1.07) rotate(-2deg);
+  }
+
+  .at-card:hover .at-thumb img {
+    transform: scale(1.06);
+  }
+}
+
+/* ---- Hosts take turns to speak ---- */
+.at-voice {
+  position: relative;
+  flex-shrink: 0;
+  border-radius: 9999px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .at-voice::before,
+  .at-voice::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border: 2px solid color-mix(in oklab, var(--voice) 72%, white);
+    border-radius: inherit;
+    opacity: 0;
+  }
+
+  .at-card:hover .at-voice::before,
+  [data-say] .at-voice::before {
+    animation: at-say 1.3s var(--at-settle) infinite;
+  }
+
+  .at-card:hover .at-voice::after,
+  [data-say] .at-voice::after {
+    animation: at-say 1.3s 0.32s var(--at-settle) infinite;
+  }
+}
+
+@keyframes at-say {
+  from {
+    opacity: 0.85;
+    transform: scale(0.96);
+  }
+
+  to {
+    opacity: 0;
+    transform: scale(1.42);
+  }
+}
+
+/* ---- Episode: reading line under the header ---- */
+.at-read {
+  display: none;
+}
+
+@supports (animation-timeline: scroll()) {
+  .at-read {
+    position: absolute;
+    inset: auto 0 -1px;
+    display: block;
+    height: 1px;
+    background: var(--at-primary-color);
+    transform-origin: 0 50%;
+    --at-scroll: scroll(root);
+    animation: at-read linear both;
+    /* Behind a variable, or the CSS minifier folds it into the shorthand above,
+       which browsers then reject. */
+    animation-timeline: var(--at-scroll);
+  }
+}
+
+@keyframes at-read {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+/* ---- Episode: chapter strip and timeline, state set by src/scripts/chapters.ts ---- */
+.at-segment {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-width: 6px;
+  height: 28px;
+  cursor: pointer;
+}
+
+.at-segment::before,
+.at-segment i {
+  height: 4px;
+  border-radius: 2px;
+}
+
+.at-segment::before {
+  content: "";
+  width: 100%;
+  background: var(--at-line-strong);
+}
+
+.at-segment i {
+  position: absolute;
+  inset-inline: 0;
+  background: var(--at-primary-color);
+  transform: scaleX(var(--played, 0));
+  transform-origin: 0 50%;
+}
+
+.at-segment[data-hot]::before,
+.at-segment[data-hot] i {
+  height: 14px;
+  border-radius: 4px;
+}
+
+.at-segment[data-hot]::before {
+  background: var(--at-mute);
+}
+
+.at-chapters::before,
+.at-chapters-played {
+  position: absolute;
+  top: 20px;
+  bottom: 26px;
+  left: 3px;
+  width: 1px;
+  background: var(--at-line-strong);
+}
+
+.at-chapters::before {
+  content: "";
+}
+
+.at-chapters-played {
+  background: var(--at-primary-color);
+  transform: scaleY(var(--played, 0));
+  transform-origin: 50% 0;
+}
+
+.at-chapter::before {
+  content: "";
+  position: absolute;
+  top: 17px;
+  left: 0;
+  width: 7px;
+  height: 7px;
+  border-radius: 9999px;
+  background: var(--at-bg);
+  box-shadow: 0 0 0 1px var(--at-mute);
+}
+
+.at-chapter[data-hot] {
+  color: var(--at-primary-color);
+}
+
+.at-chapter[data-past]::before {
+  background: var(--at-primary-color);
+  box-shadow: 0 0 0 1px var(--at-primary-color);
+}
+
+.at-chapter[data-now] {
+  color: var(--at-fg);
+}
+
+.at-chapter[data-now]::before {
+  box-shadow:
+    0 0 0 1px var(--at-primary-color),
+    0 0 0 5px var(--at-primary-color-light);
+}
+
+.at-line[data-now],
+.at-line[data-seek]:hover {
+  color: var(--at-fg);
+}
+
+.at-meter {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  height: 12px;
+}
+
+.at-meter[hidden] {
+  display: none;
+}
+
+.at-meter i {
+  width: 2px;
+  height: 12px;
+  border-radius: 1px;
+  background: var(--at-primary-color);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .at-segment::before,
+  .at-segment i {
+    transition:
+      height 0.35s var(--at-settle),
+      background-color 0.15s,
+      transform 0.25s linear;
+  }
+
+  .at-chapters-played {
+    transition: transform 0.25s linear;
+  }
+
+  .at-chapter,
+  .at-line {
+    transition: color 0.15s;
+  }
+
+  .at-chapter::before {
+    transition:
+      transform 0.35s var(--at-settle),
+      background-color 0.15s,
+      box-shadow 0.15s;
+  }
+
+  .at-chapter[data-hot]::before,
+  .at-chapter[data-now]::before {
+    transform: scale(1.45);
+  }
+
+  .at-meter i {
+    animation: at-level 0.55s ease-in-out infinite alternate;
+  }
+
+  .at-meter i:nth-child(2) {
+    animation-delay: -0.3s;
+  }
+
+  .at-meter i:nth-child(3) {
+    animation-delay: -0.15s;
+  }
+}
+
+/* ---- Episode: transcript opens smoothly (at once where unsupported) ---- */
+.at-transcript[open] .at-transcript-marker {
+  transform: rotate(90deg);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .at-transcript .at-transcript-marker {
+    transition: transform 0.35s var(--at-settle);
+  }
+
+  .at-transcript::details-content {
+    display: grid;
+    grid-template-rows: 0fr;
+    opacity: 0;
+    transition:
+      grid-template-rows 0.6s var(--at-settle),
+      opacity 0.35s,
+      content-visibility 0.6s allow-discrete;
+  }
+
+  .at-transcript[open]::details-content {
+    grid-template-rows: 1fr;
+    opacity: 1;
+  }
+
+  .at-transcript-body {
+    min-height: 0;
+    overflow: hidden;
+  }
+}
+
+/* ---- Episode: the neighbour's cover peeks out of its card ---- */
+.at-peek {
+  position: absolute;
+  top: 12px;
+  right: 22px;
+  width: 78px;
+  height: 104px;
+  overflow: hidden;
+  border-radius: 0.5rem;
+  opacity: 0;
+  transform: rotate(5deg);
+}
+
+.at-peek-left {
+  right: auto;
+  left: 22px;
+  transform: rotate(-5deg);
+}
+
+.at-card:is(:hover, :focus-visible) .at-peek {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .at-peek {
+    transform: translate(24px, 34px) rotate(10deg);
+    transition:
+      transform 0.6s var(--at-settle),
+      opacity 0.35s;
+  }
+
+  .at-peek-left {
+    transform: translate(-24px, 34px) rotate(-10deg);
+  }
+
+  .at-card:is(:hover, :focus-visible) .at-peek {
+    transform: rotate(5deg);
+  }
+
+  .at-card:is(:hover, :focus-visible) .at-peek-left {
+    transform: rotate(-5deg);
+  }
+}
+
+/* ---- Episode list: other rows step back, a cover reel follows the pointer ---- */
+@media (hover: hover) {
+  .at-rows:hover .at-row:not(:hover) {
+    opacity: 0.55;
+  }
+}
+
+.at-reel {
+  display: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .at-row {
+    transition: opacity 0.35s;
+  }
+
+  .at-row .at-row-code {
+    transition: transform 0.35s var(--at-settle);
+  }
+
+  .at-row:hover .at-row-code {
+    transform: translateX(6px);
+  }
+
+  @media (width >= 72rem) and (hover: hover) {
+    .at-reel {
+      position: absolute;
+      top: 0;
+      left: 0;
+      z-index: 5;
+      display: block;
+      width: 132px;
+      height: 176px;
+      margin: -88px 0 0 -66px;
+      overflow: hidden;
+      border-radius: 0.75rem;
+      box-shadow: var(--at-cover-shadow);
+      pointer-events: none;
+      opacity: 0;
+      scale: 0.86;
+      transition:
+        opacity 0.35s,
+        scale 0.35s var(--at-settle);
+    }
+
+    .at-reel[data-on] {
+      opacity: 1;
+      scale: 1;
+    }
+
+    .at-reel > div {
+      transform: translateY(calc(var(--row, 0) * -176px));
+      transition: transform 0.6s var(--at-settle);
+    }
+  }
+}

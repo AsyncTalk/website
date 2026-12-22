@@ -20,6 +20,7 @@ const { youtubeId, bilibiliUrl } = Astro.props
     bilibiliUrl && (
       <iframe
         src={bilibiliUrl}
+        data-bilibili
         allowfullscreen="true"
         class="flex-1 aspect-video border-0"
       />

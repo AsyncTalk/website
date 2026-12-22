@@ -1,16 +1,23 @@
 ---
 import ChannelLogo from "./ChannelLogo.astro";
+import OutArrow from "./OutArrow.astro";
 import type { ChannelType } from "../constants";
 
 interface Props {
   // `type` adds the platform's logo before the label.
   channels: { label: string; href: string; type?: ChannelType }[];
+  // Entrance delay in ms.
+  delay?: number;
 }
 
-const { channels } = Astro.props;
+const { channels, delay = 0 } = Astro.props;
 ---
 
-<ul class="flex flex-wrap items-center gap-2">
+<ul
+  class="flex flex-wrap items-center gap-2"
+  data-in="rise"
+  style={`--d:${delay}ms`}
+>
   {
     channels.map((channel) => (
       <li>
@@ -23,7 +30,8 @@ const { channels } = Astro.props;
           {channel.type && (
             <ChannelLogo type={channel.type} class="-ml-1.5 size-5 rounded-[5px]" />
           )}
-          {channel.label} ↗
+          {channel.label}
+          <OutArrow />
         </a>
       </li>
     ))

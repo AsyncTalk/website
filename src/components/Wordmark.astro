@@ -1,0 +1,57 @@
+---
+import titleDark from "../images/title.png";
+import titleLight from "../images/title-light.png";
+
+// Where each letter sits in the 1035px wide artwork (left and right edge), when it
+// lands in ms, and the angle it comes in at. "Async" lands out of order, "Talk"
+// then in order. src/scripts/home.ts reads `data-at` and `data-x` to send a ripple
+// through the code artwork as each one lands.
+const width = 1035;
+const letters = [
+  { left: -6, right: 138, at: 300, angle: -13 }, // A
+  { left: 138, right: 247, at: 640, angle: 10 }, // s
+  { left: 247, right: 360, at: 160, angle: 12 }, // y
+  { left: 360, right: 471, at: 0, angle: -10 }, // n
+  { left: 471, right: 600, at: 480, angle: 14 }, // c
+  { left: 600, right: 763, at: 800, angle: -8 }, // T
+  { left: 763, right: 870, at: 880, angle: 8 }, // a
+  { left: 870, right: 938, at: 960, angle: -8 }, // l
+  { left: 938, right: 1041, at: 1040, angle: 10 }, // k
+].map(({ left, right, at, angle }) => {
+  const percent = (px: number) => `${((px / width) * 100).toFixed(2)}%`;
+  return {
+    at,
+    x: ((left + right) / 2 / width).toFixed(4),
+    style: `--l:${percent(left)};--r:${percent(width - right)};--o:${percent((left + right) / 2)};--at:${at}ms;--deg:${angle}deg`,
+  };
+});
+---
+
+<div
+  class="at-word"
+  data-word
+  style={`--word-dark:url(${titleDark.src});--word-light:url(${titleLight.src})`}
+>
+  <picture>
+    <source srcset={titleDark.src} media="(prefers-color-scheme: dark)" />
+    <img
+      draggable={false}
+      class="h-auto w-full"
+      src={titleLight.src}
+      alt="AsyncTalk"
+      width={1035}
+      height={236}
+      fetchpriority="high"
+    />
+  </picture>
+  {
+    letters.map((letter) => (
+      <span
+        aria-hidden="true"
+        data-at={letter.at}
+        data-x={letter.x}
+        style={letter.style}
+      />
+    ))
+  }
+</div>

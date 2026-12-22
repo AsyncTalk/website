@@ -1,4 +1,5 @@
 ---
+import { Image } from "astro:assets";
 import { render } from "astro:content";
 import PageLayout from "../../layouts/Layout.astro";
 import SEOTags from "../../components/seo/seo-tags.astro";
@@ -18,6 +19,7 @@ import type { InferGetStaticPropsType } from "astro";
 import Player from "../../components/Player.astro";
 import AdSense from "../../components/AdSense.astro";
 import VideoEmbed from "../../components/VideoEmbed.astro";
+import ChapterStrip from "../../components/ChapterStrip.astro";
 import SlidesEmbed from "../../components/SlidesEmbed.astro";
 import EpisodeCover from "../../components/EpisodeCover.astro";
 import EpisodeChannels from "../../components/EpisodeChannels.astro";
@@ -63,8 +65,8 @@ type Props = InferGetStaticPropsType<typeof getStaticPaths>;
 const { post, newer, older } = Astro.props;
 const episodeTitle = splitEpisodeTitle(post);
 const neighbours = [
-  { label: "← 上一期", post: older, align: "" },
-  { label: "下一期 →", post: newer, align: "sm:items-end sm:text-right" },
+  { label: "上一期", post: older, back: true },
+  { label: "下一期", post: newer, back: false },
 ];
 
 const { Content } = await render(post);
@@ -107,6 +109,8 @@ const subtitles = frontData.srt
   : undefined;
 const transcript = subtitles ? groupCues(parseSrt(subtitles)) : [];
 const timeline = frontData.timeline ?? [];
+// Chapters and transcript lines start the YouTube video, when there is one.
+const playable = Boolean(frontData.youtubeId);
 const transcriptText = transcript.map((paragraph) => paragraph.text).join("\n");
 ---
 
@@ -164,9 +168,10 @@ const transcriptText = transcript.map((paragraph) => paragraph.text).join("\n");
     >
       <a
         href="/posts/"
-        class="flex min-h-11 items-center text-soft hover:underline"
+        class="flex min-h-11 items-center gap-1.5 text-soft"
       >
-        ← 全部节目
+        <span class="at-arrow at-arrow-back">←</span>
+        <span class="at-ul">全部节目</span>
       </a>
       <span aria-hidden="true">/</span>
       <span>{episodeTitle.code}</span>
@@ -188,6 +193,8 @@ const transcriptText = transcript.map((paragraph) => paragraph.text).join("\n");
       <div class="flex min-w-0 flex-1 flex-col gap-5">
         <p
           class="flex flex-wrap gap-x-4 gap-y-1 font-mono text-[13px] text-mute"
+          data-in="rise"
+          style="--d:60ms"
         >
           <span class="text-primary">{episodeTitle.code}</span>
           <time
@@ -200,23 +207,31 @@ const transcriptText = transcript.map((paragraph) => paragraph.text).join("\n");
         </p>
         <h1
           class="at-gradient-title font-display text-[28px] font-bold leading-tight sm:text-[44px] sm:leading-tight"
+          data-in="wipe"
+          style="--d:120ms"
         >
           {frontData.title}
         </h1>
-        <p class="max-w-2xl leading-loose text-soft">
+        <p
+          class="max-w-2xl leading-loose text-soft"
+          data-in="rise"
+          style="--d:300ms"
+        >
           {frontData.excerpt}
         </p>
         {
           post.data.xyzLink && (
-            <Player link={post.data.xyzLink} title="在小宇宙收听本期" />
+            <div data-in="rise" style="--d:380ms">
+              <Player link={post.data.xyzLink} title="在小宇宙收听本期" />
+            </div>
           )
         }
-        {channels.length > 0 && <EpisodeChannels channels={channels} />}
-        {tags.length > 0 && <Tags tags={tags} />}
+        {channels.length > 0 && <EpisodeChannels channels={channels} delay={440} />}
+        {tags.length > 0 && <Tags tags={tags} delay={480} />}
       </div>
     </header>
 
-    <Hr className="my-10 sm:my-14" />
+    <Hr className="my-10 sm:my-14" draw />
 
     {
       frontData.youtubeId && (
@@ -225,6 +240,9 @@ const transcriptText = transcript.map((paragraph) => paragraph.text).join("\n");
             youtubeId={frontData.youtubeId}
             bilibiliUrl={frontData.biliUrl}
           />
+          {timeline.length > 0 && (
+            <ChapterStrip items={timeline} duration={frontData.duration} />
+          )}
         </section>
       )
     }
@@ -240,7 +258,11 @@ const transcriptText = transcript.map((paragraph) => paragraph.text).join("\n");
     {
       frontData.srt && transcript.length > 0 && (
         <section aria-label="文字稿" class="mb-14">
-          <Transcript paragraphs={transcript} srcUrl={frontData.srt} />
+          <Transcript
+            paragraphs={transcript}
+            srcUrl={frontData.srt}
+            playable={playable}
+          />
         </section>
       )
     }
@@ -273,22 +295,28 @@ const transcriptText = transcript.map((paragraph) => paragraph.text).join("\n");
           )
         }
       </article>
-      {timeline.length > 0 && <EpisodeTimeline items={timeline} />}
+      {
+        timeline.length > 0 && (
+          <EpisodeTimeline items={timeline} playable={playable} />
+        )
+      }
     </div>
 
-    <Hr className="my-10 sm:my-14" />
+    <Hr className="my-10 sm:my-14" draw />
 
     <nav aria-label="上下期" class="grid gap-4 sm:grid-cols-2">
       {
-        neighbours.map(({ label, post: neighbour, align }) => {
-          const box = `flex flex-col gap-1.5 rounded-xl border border-line px-6 py-5 ${align}`;
+        neighbours.map(({ label, post: neighbour, back }) => {
+          const box = [
+            "at-card flex flex-col gap-1.5 overflow-hidden rounded-xl border border-line px-6 py-5",
+            { "sm:items-end sm:text-right": !back },
+          ];
           if (!neighbour) {
             return (
-              <a
-                href="/posts/"
-                class={`${box} transition-colors duration-150 hover:border-primary`}
-              >
-                <span class="font-mono text-xs text-mute">全部节目 →</span>
+              <a href="/posts/" class:list={box}>
+                <span class="font-mono text-xs text-mute">
+                  全部节目 <span class="at-arrow">→</span>
+                </span>
                 <span class="font-display text-[19px] font-bold leading-normal text-ink">
                   浏览全部节目
                 </span>
@@ -296,17 +324,39 @@ const transcriptText = transcript.map((paragraph) => paragraph.text).join("\n");
             );
           }
           const { code, name } = splitEpisodeTitle(neighbour);
+          const { cover: neighbourCover } = neighbour.data;
           return (
             <a
               href={episodePath(neighbour.id)}
-              class={`${box} transition-colors duration-150 hover:border-primary`}
+              class:list={[box, { "min-h-[98px]": neighbourCover }]}
             >
               <span class="font-mono text-xs text-mute">
-                {label} · <span class="text-primary">{code}</span>
+                {back && <span class="at-arrow at-arrow-back">←</span>} {label} ·{" "}
+                <span class="text-primary">{code}</span>{" "}
+                {!back && <span class="at-arrow">→</span>}
               </span>
-              <span class="font-display text-[19px] font-bold leading-normal text-ink">
+              <span
+                class:list={[
+                  "font-display text-[19px] font-bold leading-normal text-ink",
+                  neighbourCover && (back ? "pr-24" : "pr-24 sm:pl-24 sm:pr-0"),
+                ]}
+              >
                 {name}
               </span>
+              {neighbourCover && (
+                <span
+                  class:list={["at-peek", { "at-peek-left": !back }]}
+                  aria-hidden="true"
+                >
+                  <Image
+                    src={neighbourCover}
+                    alt=""
+                    width={156}
+                    height={208}
+                    class="size-full object-cover"
+                  />
+                </span>
+              )}
             </a>
           );
         })
@@ -318,3 +368,7 @@ const transcriptText = transcript.map((paragraph) => paragraph.text).join("\n");
     </div>
   </div>
 </PageLayout>
+
+<script>
+  import "../../scripts/chapters";
+</script>
