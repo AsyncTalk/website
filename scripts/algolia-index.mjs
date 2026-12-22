@@ -12,6 +12,9 @@ import { algoliasearch } from "algoliasearch";
 const DEFAULT_INDEX_NAME = "asynctalk_posts";
 // Algolia's free plan rejects records over 10 KB.
 const MAX_RECORD_BYTES = 10_000;
+// Algolia's task queue can take longer than waitForTask's default 100 retries
+// (about 7 minutes). The delay is capped at 5s, so this waits about 33 minutes.
+const SETTINGS_MAX_RETRIES = 400;
 
 const dryRun = process.argv.includes("--dry-run");
 const projectRoot = path.resolve(import.meta.dirname, "..");
@@ -93,7 +96,11 @@ const settings = await client.setSettings({
     snippetEllipsisText: "…",
   },
 });
-await client.waitForTask({ indexName, taskID: settings.taskID });
+await client.waitForTask({
+  indexName,
+  taskID: settings.taskID,
+  maxRetries: SETTINGS_MAX_RETRIES,
+});
 
 await client.replaceAllObjects({ indexName, objects: records });
 
