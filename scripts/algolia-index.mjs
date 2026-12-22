@@ -1,7 +1,7 @@
 // Uploads dist/search-index.json (written by `astro build`) to Algolia.
 //
-//   node scripts/algolia-index.mjs            replace the index contents
-//   node scripts/algolia-index.mjs --dry-run  validate the records only
+//   bun scripts/algolia-index.mjs            replace the index contents
+//   bun scripts/algolia-index.mjs --dry-run  validate the records only
 //
 // Env: ALGOLIA_APP_ID, ALGOLIA_ADMIN_API_KEY, ALGOLIA_INDEX_NAME (optional).
 import { readFile } from "node:fs/promises";
@@ -26,7 +26,7 @@ let records;
 try {
   records = JSON.parse(await readFile(indexFile, "utf8"));
 } catch (error) {
-  fail(`cannot read ${path.relative(projectRoot, indexFile)} — run \`pnpm build\` first (${error.message})`);
+  fail(`cannot read ${path.relative(projectRoot, indexFile)} — run \`bun run build\` first (${error.message})`);
 }
 
 if (!Array.isArray(records) || records.length === 0) {

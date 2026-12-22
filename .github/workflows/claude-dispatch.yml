@@ -24,7 +24,7 @@ jobs:
             # run: |
             # echo "Setting up environment..."
             # Add any preliminary setup commands here to setup Claude's dev environment
-            # e.g., npm install, etc.
+            # e.g., bun install, etc.
 
             - name: Run Claude Code
               id: claude
@@ -41,7 +41,7 @@ jobs:
                   # Optional: Allow Claude to run specific commands
                   allowed_tools: |
                       Bash(npm:*)
-                      Bash(pnpm:*)
+                      Bash(bun:*)
                       Bash(git:*)
 
                   # Optional: Custom environment variables for Claude
