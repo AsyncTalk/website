@@ -6,7 +6,7 @@ AsyncTalk is an Astro content site for a Chinese web development podcast. Source
 
 ## Build, Test, and Development Commands
 
-Use pnpm, as pinned by `packageManager`.
+Use pnpm, as pinned by `packageManager`. TypeScript stays on 6.x until `astro check` supports 7.
 
 - `pnpm dev`: start the Astro dev server at `http://localhost:4321`.
 - `pnpm build`: run `astro check` and create the production build.
