@@ -69,8 +69,8 @@ const ratioSettings: Record<
 const help = `Generate AsyncTalk podcast thumbnails with OpenAI.
 
 Usage:
-  bun run generate:thumbnail --title "EP62" --description "Episode notes"
-  bun run generate:thumbnail --input ./episode.json --ratio 1:1 --ratio 16:9
+  pnpm generate:thumbnail -- --title "EP62" --description "Episode notes"
+  pnpm generate:thumbnail -- --input ./episode.json --ratio 1:1 --ratio 16:9
 
 Options:
   --title <text>         Episode title. Overrides JSON input.

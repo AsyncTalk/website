@@ -6,14 +6,14 @@ AsyncTalk is an Astro content site for a Chinese web development podcast. Source
 
 ## Build, Test, and Development Commands
 
-Use Bun for installs and scripts, pinned by `.bun-version` and `packageManager` (keep the two in sync). `bun install` updates `bun.lock`. The Astro CLI itself runs on Node.js, pinned by `.node-version`. TypeScript stays on 6.x until `astro check` supports 7.
+Use pnpm, as pinned by `packageManager`. TypeScript stays on 6.x until `astro check` supports 7.
 
-- `bun run dev`: start the Astro dev server at `http://localhost:4321`.
-- `bun run build`: run `astro check` and create the production build.
-- `bun run preview`: serve the production build locally for final inspection.
-- `bun run astro check`: type-check Astro, TypeScript, and content collection usage without building.
+- `pnpm dev`: start the Astro dev server at `http://localhost:4321`.
+- `pnpm build`: run `astro check` and create the production build.
+- `pnpm preview`: serve the production build locally for final inspection.
+- `pnpm astro check`: type-check Astro, TypeScript, and content collection usage without building.
 
-There is no dedicated test script; `bun run build` is the primary verification command.
+There is no dedicated test script; `pnpm build` is the primary verification command.
 
 ## Coding Style & Naming Conventions
 
@@ -25,7 +25,7 @@ New podcast episodes should be added to `src/content/posts` with the next `ep<nu
 
 ## Testing Guidelines
 
-Before opening a PR, run `bun run astro check` for quick validation and `bun run build` for full production verification. For visual or content changes, also run `bun run dev` and inspect the changed page, RSS-sensitive metadata, and generated Open Graph output. If a test framework is added later, document it here and in `package.json`.
+Before opening a PR, run `pnpm astro check` for quick validation and `pnpm build` for full production verification. For visual or content changes, also run `pnpm dev` and inspect the changed page, RSS-sensitive metadata, and generated Open Graph output. If a test framework is added later, document it here and in `package.json`.
 
 ## Commit & Pull Request Guidelines
 

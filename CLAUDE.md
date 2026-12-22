@@ -9,16 +9,13 @@ AsyncTalk is a Chinese-language web development podcast website built with Astro
 ## Key Commands
 
 ```bash
-# Dependencies (Bun, pinned by .bun-version and packageManager; keep both in sync)
-bun install
-
 # Development
-bun run dev          # Start development server at http://localhost:4321
-bun run build        # Type-check and build for production
-bun run preview      # Preview production build locally
+pnpm dev          # Start development server at http://localhost:4321
+pnpm build        # Type-check and build for production
+pnpm preview      # Preview production build locally
 
 # Code Quality
-bun run astro check  # Type-check Astro components
+pnpm astro check  # Type-check Astro components
 ```
 
 ## Architecture Overview
@@ -41,7 +38,7 @@ This is a content-driven static site using Astro's content collections system:
 
 6. **Episode list pagination**: `/posts/` is page 1 and `/posts/page/<n>/` the rest, both rendered by `src/components/EpisodeIndexPage.astro`. Page size is `POSTS_PAGE_SIZE` in `src/constants.ts`; `scripts/check-seo.mjs` carries the same number to compute the expected page count, so change both together.
 
-7. **Search (Algolia)**: `src/lib/search.ts` turns each published episode into one Algolia record, served at build time as `/search-index.json`. `bun run search:index` (`scripts/algolia-index.mjs`) uploads `dist/search-index.json`, replacing the whole index and its settings; `--dry-run` only validates. `.github/workflows/algolia-index.yml` runs the dry run on pull requests and the upload on pushes to `main` (repo variable `ALGOLIA_APP_ID`, secret `ALGOLIA_ADMIN_API_KEY`). The header search dialog (`src/components/Search.tsx`) only renders when `PUBLIC_ALGOLIA_APP_ID` and `PUBLIC_ALGOLIA_SEARCH_KEY` are set at build time. The default index name `asynctalk_posts` lives in both `src/lib/search.ts` and the script, so change both together.
+7. **Search (Algolia)**: `src/lib/search.ts` turns each published episode into one Algolia record, served at build time as `/search-index.json`. `pnpm search:index` (`scripts/algolia-index.mjs`) uploads `dist/search-index.json`, replacing the whole index and its settings; `--dry-run` only validates. `.github/workflows/algolia-index.yml` runs the dry run on pull requests and the upload on pushes to `main` (repo variable `ALGOLIA_APP_ID`, secret `ALGOLIA_ADMIN_API_KEY`). The header search dialog (`src/components/Search.tsx`) only renders when `PUBLIC_ALGOLIA_APP_ID` and `PUBLIC_ALGOLIA_SEARCH_KEY` are set at build time. The default index name `asynctalk_posts` lives in both `src/lib/search.ts` and the script, so change both together.
 
 ## Important Development Notes
 
@@ -51,6 +48,6 @@ This is a content-driven static site using Astro's content collections system:
 - **Episode Timeline**: Chapters live in frontmatter as `timeline: [{ time: "MM:SS", title }]`, not in the MDX body. `src/components/EpisodeTimeline.astro` renders them as a card beside the shownotes (below them on narrow screens). Reference links go in their own `### 🔗 参考链接` / `相关链接` section as a list.
 - **Episode Credit**: The BGM or similar attribution line goes in frontmatter as `credit: "BGM by …"`, not in the body. The page prints it last in the shownotes column, small and muted.
 - **Platform logos and host avatars**: Platform links (homepage 收听渠道 cards, header, episode channel pills) show the brand logo from `src/components/ChannelLogo.astro`, picked by a `type` (`ChannelType` in `src/constants.ts`) and sized with its `class` prop; raster icons taken from the platforms' own sites live in `src/assets/channels/`. Each homepage 主播 card shows `src/assets/avatars/<author id>.{jpg,png,webp}` when that file exists, otherwise the host's initial on their `color`.
-- **Build Process**: Always run `bun run astro check` before building to catch TypeScript errors in Astro components.
+- **Build Process**: Always run `pnpm astro check` before building to catch TypeScript errors in Astro components.
 - **Episode Metadata**: Ensure all required frontmatter fields are properly filled when creating new episodes to maintain RSS feed compatibility.
 - **Chinese Language**: All content and UI copy should be in Chinese. Pay attention to proper font rendering and character encoding.

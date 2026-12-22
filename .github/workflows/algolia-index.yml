@@ -13,8 +13,7 @@ on:
       - "src/pages/search-index.json.ts"
       - "scripts/algolia-index.mjs"
       - "package.json"
-      - "bun.lock"
-      - ".bun-version"
+      - "pnpm-lock.yaml"
       - ".github/workflows/algolia-index.yml"
   pull_request:
     paths:
@@ -25,8 +24,7 @@ on:
       - "src/pages/search-index.json.ts"
       - "scripts/algolia-index.mjs"
       - "package.json"
-      - "bun.lock"
-      - ".bun-version"
+      - "pnpm-lock.yaml"
       - ".github/workflows/algolia-index.yml"
   workflow_dispatch:
 
@@ -44,24 +42,23 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v7
 
-      - name: Set up Bun
-        uses: oven-sh/setup-bun@v2
-        with:
-          bun-version-file: .bun-version
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v4
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
           node-version-file: .node-version
+          cache: pnpm
 
       - name: Install dependencies
-        run: bun install --frozen-lockfile
+        run: pnpm install --frozen-lockfile
 
       - name: Build site
-        run: bun run build
+        run: pnpm build
 
       - name: Validate search records
-        run: bun run search:index --dry-run
+        run: pnpm search:index --dry-run
 
       # Skipped until the ALGOLIA_APP_ID repository variable is configured.
       - name: Upload to Algolia
@@ -70,4 +67,4 @@ jobs:
           ALGOLIA_APP_ID: ${{ vars.ALGOLIA_APP_ID }}
           ALGOLIA_INDEX_NAME: ${{ vars.ALGOLIA_INDEX_NAME }}
           ALGOLIA_ADMIN_API_KEY: ${{ secrets.ALGOLIA_ADMIN_API_KEY }}
-        run: bun run search:index
+        run: pnpm search:index
