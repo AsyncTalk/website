@@ -1,17 +1,18 @@
 ---
 import { Image } from "astro:assets";
-import BgImg from "../images/bg-fm.png";
 import PageLayout from "../layouts/Layout.astro";
 import SEOTags from "../components/seo/seo-tags.astro";
-import TitleImage from "../images/title.png";
-import TitleImageLight from "../images/title-light.png";
+import Wordmark from "../components/Wordmark.astro";
+import CodeField from "../components/CodeField.astro";
 import Player from "../components/Player.astro";
 import SectionHeading from "../components/SectionHeading.astro";
 import EpisodeChannels from "../components/EpisodeChannels.astro";
 import ChannelLogo from "../components/ChannelLogo.astro";
+import OutArrow from "../components/OutArrow.astro";
 import Tags from "../components/tags/tags.astro";
 import {
   authors,
+  channelColors,
   listenChannels,
   podcastLinks,
   socialLinks,
@@ -129,40 +130,31 @@ function linkLabel(link: string) {
     />
   </SEOTags>
 
-  <section class="relative isolate overflow-hidden">
-    <img
-      draggable={false}
-      class="hero-backdrop pointer-events-none absolute inset-y-0 right-0 -z-10 h-full w-full select-none object-cover opacity-30 blur-[3px] lg:w-[58%] lg:opacity-60 dark:opacity-25 dark:lg:opacity-50"
-      src={BgImg.src}
-      alt=""
-      aria-hidden="true"
-      width={1065}
-      height={790}
-    />
+  <section class="at-hero relative isolate overflow-hidden">
+    <CodeField />
     <div
       class="mx-auto flex max-w-6xl flex-col gap-7 px-4 pb-16 pt-12 sm:px-6 sm:pb-24 sm:pt-[88px]"
     >
-      <picture>
-        <source srcset={TitleImage.src} media="(prefers-color-scheme: dark)" />
-        <img
-          draggable={false}
-          class="h-auto w-full max-w-[500px] select-none"
-          src={TitleImageLight.src}
-          alt="AsyncTalk"
-          width={1035}
-          height={236}
-          fetchpriority="high"
-        />
-      </picture>
+      <Wordmark />
       <h1
         class="font-display text-[26px] leading-snug text-ink sm:text-[34px]"
+        data-in="wipe"
+        style="--d:520ms"
       >
         和我们一起，将 Web 开发带向下一个高度
       </h1>
-      <p class="max-w-[520px] leading-loose text-soft">
+      <p
+        class="max-w-[520px] leading-loose text-soft"
+        data-in="rise"
+        style="--d:820ms"
+      >
         关注 Web 开发、前端工程化与 AI，分享前沿技术、工程实践与开发者观点。
       </p>
-      <div class="mt-1 flex flex-wrap items-center gap-x-7 gap-y-4">
+      <div
+        class="mt-1 flex flex-wrap items-center gap-x-7 gap-y-4"
+        data-in="rise"
+        style="--d:940ms"
+      >
         {
           latest && latestTitle && (
             <Player
@@ -175,9 +167,10 @@ function linkLabel(link: string) {
         }
         <a
           href="/posts/"
-          class="flex min-h-11 items-center text-[15px] text-primary hover:underline"
+          class="flex min-h-11 items-center gap-1.5 text-[15px] text-primary"
         >
-          浏览全部 {episodes.length} 期节目 →
+          <span class="at-ul">浏览全部 {episodes.length} 期节目</span>
+          <span class="at-arrow">→</span>
         </a>
       </div>
     </div>
@@ -189,64 +182,88 @@ function linkLabel(link: string) {
         <SectionHeading index="01" title="最新节目">
           <a
             href="/posts/"
-            class="flex min-h-11 items-center text-sm text-primary hover:underline"
+            class="flex min-h-11 items-center gap-1.5 text-sm text-primary"
           >
-            全部节目 →
+            <span class="at-ul">全部节目</span>
+            <span class="at-arrow">→</span>
           </a>
         </SectionHeading>
 
         <article class="flex flex-col gap-8 md:flex-row md:items-start md:gap-12">
           {latest.data.cover && (
-            <a href={latestPath} class="block w-full max-w-[280px] shrink-0">
-              <Image
-                src={latest.data.cover}
-                alt={`${latest.data.title} 节目封面`}
-                widths={[280, 420, 560]}
-                sizes="280px"
-                class="h-auto w-full rounded-xl shadow-cover"
-              />
+            <a
+              href={latestPath}
+              class="at-tilt w-full max-w-[280px]"
+              data-in="cover"
+            >
+              <span class="at-tilt-face" data-cover-for={latestPath}>
+                <Image
+                  src={latest.data.cover}
+                  alt={`${latest.data.title} 节目封面`}
+                  widths={[280, 420, 560]}
+                  sizes="280px"
+                  class="h-auto w-full"
+                />
+              </span>
             </a>
           )}
           <div class="flex min-w-0 flex-1 flex-col gap-5">
-            <p class="flex flex-wrap gap-x-4 gap-y-1 font-mono text-[13px] text-mute">
+            <p
+              class="flex flex-wrap gap-x-4 gap-y-1 font-mono text-[13px] text-mute"
+              data-in="rise"
+              style="--d:80ms"
+            >
               <span class="text-primary">{latestTitle.code}</span>
               <time datetime={latest.data.publicationDate.toISOString()}>
                 {formatEpisodeDate(latest.data.publicationDate)}
               </time>
               <span>{latest.data.author}</span>
             </p>
-            <h3 class="font-display text-[26px] font-bold leading-snug sm:text-4xl sm:leading-snug">
-              <a href={latestPath} class="text-ink hover:underline">
-                {latestTitle.name}
+            <h3
+              class="font-display text-[26px] font-bold leading-snug sm:text-4xl sm:leading-snug"
+              data-in="rise"
+              style="--d:140ms"
+            >
+              <a href={latestPath} class="text-ink">
+                <span class="at-ul">{latestTitle.name}</span>
               </a>
             </h3>
-            <p class="max-w-2xl leading-loose text-soft">
+            <p
+              class="max-w-2xl leading-loose text-soft"
+              data-in="rise"
+              style="--d:200ms"
+            >
               {latest.data.excerpt}
             </p>
-            <Tags tags={latest.data.categories.slice(0, 4)} />
+            <Tags tags={latest.data.categories.slice(0, 4)} delay={280} />
             {latestChannels.length > 0 && (
-              <EpisodeChannels channels={latestChannels} />
+              <EpisodeChannels channels={latestChannels} delay={380} />
             )}
           </div>
         </article>
 
         <ul class="mt-14 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {recent.map((post) => {
+          {recent.map((post, index) => {
             const { code, name } = splitEpisodeTitle(post);
             return (
-              <li>
+              <li data-in="rise" style={`--d:${index * 90}ms`}>
                 <a
                   href={episodePath(post.id)}
-                  class="flex h-full gap-5 rounded-xl border border-line p-4 transition-colors duration-150 hover:border-primary"
+                  class="at-card flex h-full gap-5 rounded-xl border border-line p-4"
                 >
                   {post.data.cover && (
-                    <Image
-                      src={post.data.cover}
-                      alt=""
-                      width={192}
-                      height={256}
-                      class="h-32 w-24 shrink-0 rounded-lg object-cover"
-                    />
+                    <span
+                      class="at-thumb h-32 w-24 shrink-0 overflow-hidden rounded-lg"
+                      data-cover-for={episodePath(post.id)}
+                    >
+                      <Image
+                        src={post.data.cover}
+                        alt=""
+                        width={192}
+                        height={256}
+                        class="size-full object-cover"
+                      />
+                    </span>
                   )}
                   <span class="flex min-w-0 flex-col gap-2">
                     <span class="font-mono text-xs text-mute">
@@ -270,21 +287,22 @@ function linkLabel(link: string) {
     <SectionHeading index="02" title="收听渠道" />
     <ul class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
       {
-        listenChannels.map((channel) => (
-          <li>
+        listenChannels.map((channel, index) => (
+          <li data-in="rise" style={`--d:${(index % 4) * 60}ms`}>
             <a
               href={channel.link}
               target="_blank"
               rel="noopener noreferrer"
-              class="flex items-center gap-4 rounded-xl border border-line px-5 py-4 text-ink transition-colors duration-150 hover:border-primary"
+              class="at-card flex items-center gap-4 rounded-xl border border-line px-5 py-4 text-ink"
+              style={`--brand:${channelColors[channel.type]}`}
             >
               <ChannelLogo type={channel.type} />
               <span class="flex min-w-0 flex-1 flex-col leading-normal">
                 <span class="text-[17px]">{channel.title}</span>
                 <span class="text-xs text-mute">{channel.kind}</span>
               </span>
-              <span aria-hidden="true" class="text-primary">
-                ↗
+              <span class="text-primary">
+                <OutArrow />
               </span>
             </a>
           </li>
@@ -295,28 +313,30 @@ function linkLabel(link: string) {
 
   <section class="mx-auto max-w-6xl px-4 pb-24 pt-14 sm:px-6">
     <SectionHeading index="03" title="主播" />
-    <ul class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+    <ul class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4" data-hosts>
       {
-        authors.map((host) => {
+        authors.map((host, index) => {
           const inner = (
             <>
-              {avatars[host.id] ? (
-                <Image
-                  src={avatars[host.id]}
-                  alt=""
-                  width={112}
-                  height={112}
-                  class="size-14 shrink-0 rounded-full object-cover ring-1 ring-line"
-                />
-              ) : (
-                <span
-                  aria-hidden="true"
-                  class="flex size-14 shrink-0 items-center justify-center rounded-full font-display text-xl font-bold text-white"
-                  style={`background-color: ${host.color}`}
-                >
-                  {host.initial}
-                </span>
-              )}
+              <span class="at-voice" style={`--voice:${host.color}`}>
+                {avatars[host.id] ? (
+                  <Image
+                    src={avatars[host.id]}
+                    alt=""
+                    width={112}
+                    height={112}
+                    class="size-14 rounded-full object-cover ring-1 ring-line"
+                  />
+                ) : (
+                  <span
+                    aria-hidden="true"
+                    class="flex size-14 items-center justify-center rounded-full font-display text-xl font-bold text-white"
+                    style={`background-color: ${host.color}`}
+                  >
+                    {host.initial}
+                  </span>
+                )}
+              </span>
               <span class="flex min-w-0 flex-col leading-normal">
                 <span class="text-[17px]">{host.name}</span>
                 <span class="truncate text-xs text-mute">
@@ -326,15 +346,15 @@ function linkLabel(link: string) {
             </>
           );
           const box =
-            "flex items-center gap-4 rounded-xl border border-line px-5 py-4 text-ink";
+            "at-card flex items-center gap-4 rounded-xl border border-line px-5 py-4 text-ink";
           return (
-            <li>
+            <li data-in="rise" style={`--d:${index * 70}ms`}>
               {host.link ? (
                 <a
                   href={host.link}
                   target="_blank"
                   rel="noopener noreferrer"
-                  class={`${box} transition-colors duration-150 hover:border-primary`}
+                  class={box}
                 >
                   {inner}
                 </a>
@@ -349,12 +369,6 @@ function linkLabel(link: string) {
   </section>
 </PageLayout>
 
-<style>
-  /* Fade the artwork into the page towards the copy and the next section. */
-  .hero-backdrop {
-    mask-image:
-      linear-gradient(to left, #000 45%, transparent),
-      linear-gradient(to bottom, #000 60%, transparent);
-    mask-composite: intersect;
-  }
-</style>
+<script>
+  import "../scripts/home";
+</script>

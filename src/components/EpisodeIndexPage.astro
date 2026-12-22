@@ -1,4 +1,5 @@
 ---
+import { Image } from "astro:assets";
 import PageLayout from "../layouts/Layout.astro";
 import SEOTags from "./seo/seo-tags.astro";
 import Pagination from "./Pagination.astro";
@@ -20,6 +21,8 @@ const { page } = Astro.props;
 const episodes = await getEpisodes();
 const pageCount = postsPageCount(episodes.length);
 const rows = episodes.slice((page - 1) * POSTS_PAGE_SIZE, page * POSTS_PAGE_SIZE);
+// Older pages have no covers yet, so nothing rolls beside them.
+const hasCovers = rows.some((post) => post.data.cover);
 
 const baseDescription =
   "浏览 AsyncTalk 全部中文播客节目，涵盖 Web 开发、前端工程化、JavaScript、AI、开发者工具与技术职业成长。";
@@ -38,15 +41,24 @@ const description =
     description={description}
     canonicalPath={postsPagePath(page)}
   />
-  <section class="mx-auto max-w-6xl px-4 pb-24 pt-10 sm:px-6 sm:pt-16">
+  <section
+    class="relative mx-auto max-w-6xl px-4 pb-24 pt-10 sm:px-6 sm:pt-16"
+  >
     <div class="flex flex-wrap items-end justify-between gap-x-12 gap-y-4">
       <div class="min-w-0 flex-1 basis-[480px]">
         <h1
           class="font-display text-3xl font-bold leading-snug text-ink sm:text-[40px]"
+          data-in="wipe"
         >
           AsyncTalk 全部节目
         </h1>
-        <p class="mt-4 max-w-2xl leading-loose text-soft">{baseDescription}</p>
+        <p
+          class="mt-4 max-w-2xl leading-loose text-soft"
+          data-in="rise"
+          style="--d:160ms"
+        >
+          {baseDescription}
+        </p>
       </div>
       <p class="font-mono text-[13px] text-mute">
         共 {episodes.length} 期 · 第 <span class="text-primary">{page}</span> / {
@@ -54,26 +66,32 @@ const description =
         } 页
       </p>
     </div>
-    <hr class="at-rule mb-2 mt-8" />
+    <hr class="at-rule mb-2 mt-8" data-in="rule" />
 
-    <ul>
+    <ul class="at-rows">
       {
-        rows.map((post) => {
+        rows.map((post, index) => {
           const { code, name } = splitEpisodeTitle(post);
           const tag = post.data.categories[0];
           return (
-            <li class="border-b border-line">
+            <li
+              class="border-b border-line"
+              data-in="rise"
+              style={`--d:${Math.min(index, 6) * 55}ms`}
+            >
               <article>
                 <a
                   href={episodePath(post.id)}
-                  class="group flex flex-col gap-2 py-6 sm:flex-row sm:items-baseline sm:gap-8"
+                  class="at-row group flex flex-col gap-2 py-6 sm:flex-row sm:items-baseline sm:gap-8"
+                  data-row={index}
+                  data-has-cover={post.data.cover ? "" : undefined}
                 >
-                  <span class="shrink-0 font-mono text-sm text-primary sm:w-16">
+                  <span class="at-row-code shrink-0 font-mono text-sm text-primary sm:w-16">
                     {code}
                   </span>
                   <span class="flex min-w-0 flex-1 flex-col gap-2">
-                    <h2 class="font-display text-xl font-bold leading-normal text-ink transition-colors duration-150 group-hover:text-primary group-hover:underline sm:text-[21px]">
-                      {name}
+                    <h2 class="font-display text-xl font-bold leading-normal text-ink transition-colors duration-150 group-hover:text-primary sm:text-[21px]">
+                      <span class="at-ul">{name}</span>
                     </h2>
                     <span class="max-w-3xl text-sm leading-7 text-soft">
                       {post.data.excerpt}
@@ -101,5 +119,33 @@ const description =
     </ul>
 
     {pageCount > 1 && <Pagination current={page} total={pageCount} />}
+
+    {
+      hasCovers && (
+        <div class="at-reel" data-reel aria-hidden="true">
+          <div>
+            {rows.map((post) =>
+              post.data.cover ? (
+                <Image
+                  src={post.data.cover}
+                  alt=""
+                  width={264}
+                  height={352}
+                  class="h-44 w-[132px] object-cover"
+                />
+              ) : (
+                <span class="flex h-44 w-[132px] items-center justify-center bg-neutral-950 font-display text-2xl font-bold text-white">
+                  {splitEpisodeTitle(post).code}
+                </span>
+              ),
+            )}
+          </div>
+        </div>
+      )
+    }
   </section>
 </PageLayout>
+
+<script>
+  import "../scripts/episodes";
+</script>

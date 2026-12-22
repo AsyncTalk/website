@@ -1,15 +1,21 @@
 ---
 type Props = {
   tags: string[];
+  // Entrance delay of the first tag, in ms.
+  delay?: number;
 };
 
-const { tags } = Astro.props;
+const { tags, delay = 0 } = Astro.props;
 ---
 
 <ul class="flex flex-wrap gap-2">
   {
-    tags.map((x) => (
-      <li class="rounded-md border border-line bg-chip px-2 py-0.5 text-xs text-mute">
+    tags.map((x, index) => (
+      <li
+        class="rounded-md border border-line bg-chip px-2 py-0.5 text-xs text-mute"
+        data-in="pop"
+        style={`--d:${delay + index * 35}ms`}
+      >
         {x}
       </li>
     ))

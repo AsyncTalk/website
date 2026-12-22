@@ -1,0 +1,75 @@
+---
+// Lets a cover travel between pages. An episode page always names its cover
+// `at-cover` (src/motion.css). Here the matching cover on the home page or in the
+// episode list, marked `data-cover-for="<episode path>"`, takes the same name for
+// one navigation. Browsers without cross-document view transitions change pages
+// as before.
+//
+// Both events fire before the first paint, so this has to be an inline script in
+// <head>. The opt-in is inline too: read from the site's stylesheet, Chrome missed
+// it on about one first visit in five. `data-arrival` tells src/motion.css how the reader got here: "back" for
+// the browser's Back button, "inside" for a link on this site.
+---
+
+<style is:inline>
+  @media (prefers-reduced-motion: no-preference) {
+    @view-transition {
+      navigation: auto;
+    }
+  }
+</style>
+
+<script is:inline>
+  (() => {
+    const root = document.documentElement;
+    const type = performance.getEntriesByType("navigation")[0]?.type;
+    const referrer = document.referrer ? new URL(document.referrer) : null;
+
+    if (type === "back_forward") {
+      root.dataset.arrival = "back";
+    } else if (
+      type === "navigate" &&
+      referrer?.origin === location.origin &&
+      referrer.pathname !== location.pathname
+    ) {
+      root.dataset.arrival = "inside";
+    }
+
+    const episodePath = (url) =>
+      url && new URL(url).pathname.match(/^\/posts\/(?!page\/)[^/]+\/$/)?.[0];
+
+    const nameCover = (path, transition) => {
+      const cover =
+        path && document.querySelector(`[data-cover-for="${path}"]`);
+      if (!cover) return;
+
+      cover.style.viewTransitionName = "at-cover";
+      cover.closest("[data-in]")?.removeAttribute("data-in");
+      // `finished` rejects when the browser skips the transition.
+      const restore = () => {
+        cover.style.viewTransitionName = "";
+      };
+      transition.finished.then(restore, restore);
+    };
+
+    addEventListener("pageswap", (event) => {
+      if (event.viewTransition) {
+        nameCover(
+          episodePath(event.activation?.entry?.url),
+          event.viewTransition,
+        );
+      }
+    });
+
+    addEventListener("pagereveal", (event) => {
+      if (event.viewTransition && !episodePath(location.href)) {
+        nameCover(
+          episodePath(
+            window.navigation?.activation?.from?.url ?? document.referrer,
+          ),
+          event.viewTransition,
+        );
+      }
+    });
+  })();
+</script>

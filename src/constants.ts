@@ -80,6 +80,18 @@ export const listenChannels: {
   { type: 'rss', title: 'RSS', kind: '订阅源', link: '/rss.xml' },
 ];
 
+// Border light of each channel card under the pointer. Picked to read on both the
+// light and the dark page, so black and white brands use their accent colour.
+export const channelColors: Record<ChannelType, string> = {
+  xiaoyuzhou: '#25b4e1',
+  applePodcasts: '#b150e2',
+  spotify: '#1ed760',
+  youtube: '#ff0033',
+  bilibili: '#00a1d6',
+  xiaohongshu: '#ff2442',
+  rss: '#f26522',
+};
+
 export const evonia = {
   name: 'Evonia.ai',
   url: 'https://evoniaai.github.io/',

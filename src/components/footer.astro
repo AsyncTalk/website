@@ -29,28 +29,28 @@ import { authors, evonia } from "../constants";
         class="flex flex-wrap items-center gap-x-7 text-[13px] text-primary"
       >
         <li>
-          <a href="/posts/" class="flex min-h-11 items-center hover:underline"
-            >全部节目</a
+          <a href="/posts/" class="flex min-h-11 items-center"
+            ><span class="at-ul">全部节目</span></a
           >
         </li>
         <li>
-          <a href="/about/" class="flex min-h-11 items-center hover:underline"
-            >关于</a
+          <a href="/about/" class="flex min-h-11 items-center"
+            ><span class="at-ul">关于</span></a
           >
         </li>
         <li>
-          <a href="/contact/" class="flex min-h-11 items-center hover:underline"
-            >联系</a
+          <a href="/contact/" class="flex min-h-11 items-center"
+            ><span class="at-ul">联系</span></a
           >
         </li>
         <li>
-          <a href="/privacy/" class="flex min-h-11 items-center hover:underline"
-            >隐私政策</a
+          <a href="/privacy/" class="flex min-h-11 items-center"
+            ><span class="at-ul">隐私政策</span></a
           >
         </li>
         <li>
-          <a href="/rss.xml" class="flex min-h-11 items-center hover:underline"
-            >RSS</a
+          <a href="/rss.xml" class="flex min-h-11 items-center"
+            ><span class="at-ul">RSS</span></a
           >
         </li>
         {
@@ -60,9 +60,9 @@ import { authors, evonia } from "../constants";
                 <a
                   href={x.link}
                   target="_blank"
-                  class="flex min-h-11 items-center hover:underline"
+                  class="flex min-h-11 items-center"
                 >
-                  {x.name}
+                  <span class="at-ul">{x.name}</span>
                 </a>
               ) : (
                 <span class="flex min-h-11 items-center">{x.name}</span>

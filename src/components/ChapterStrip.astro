@@ -1,0 +1,56 @@
+---
+// Under the videos: every chapter at its real length. Pointing at one names it,
+// clicking it starts the YouTube video there (src/scripts/chapters.ts).
+import { chapterSeconds, type Chapter } from "../lib/episodes";
+import { formatTimestamp } from "../lib/srt";
+
+interface Props {
+  items: Chapter[];
+  // Length of the episode in seconds.
+  duration: number;
+}
+
+const { items, duration } = Astro.props;
+const starts = items.map((item) => chapterSeconds(item.time));
+const segments = items.map((item, index) => ({
+  ...item,
+  start: starts[index],
+  length: Math.max(1, (starts[index + 1] ?? duration) - starts[index]),
+}));
+---
+
+<div class="mt-5" data-strip data-duration={duration}>
+  <div class="flex min-h-[22px] justify-between gap-4 text-sm">
+    <p class="flex min-w-0 items-center gap-2.5 text-ink">
+      <span class="at-meter" aria-hidden="true" hidden><i></i><i></i><i></i></span>
+      <span class="font-mono text-xs text-primary" data-strip-time
+        >{items[0].time}</span
+      >
+      <span class="truncate" data-strip-title>{items[0].title}</span>
+      <span class="truncate text-soft empty:hidden" role="status" data-strip-note
+      ></span>
+    </p>
+    <p class="shrink-0 font-mono text-[13px] leading-[22px] text-mute">
+      <span class="text-primary" data-strip-clock>00:00</span> / {
+        formatTimestamp(duration * 1000)
+      }
+    </p>
+  </div>
+  <div class="flex items-center gap-[3px]">
+    {
+      segments.map((segment, index) => (
+        <button
+          type="button"
+          class="at-segment"
+          style={`flex:${segment.length} 1 0`}
+          aria-label={`从 ${segment.time} 播放：${segment.title}`}
+          data-chapter={index}
+          data-seek={segment.start}
+          data-title={segment.title}
+        >
+          <i />
+        </button>
+      ))
+    }
+  </div>
+</div>

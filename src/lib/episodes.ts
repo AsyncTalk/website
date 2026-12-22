@@ -2,6 +2,12 @@ import { getCollection, type CollectionEntry } from "astro:content";
 import { POSTS_PAGE_SIZE } from "../constants";
 
 export type Episode = CollectionEntry<"posts">;
+export type Chapter = NonNullable<Episode["data"]["timeline"]>[number];
+
+/** Seconds from a chapter's "MM:SS" or "H:MM:SS". */
+export function chapterSeconds(time: string) {
+  return time.split(":").reduce((total, part) => total * 60 + Number(part), 0);
+}
 
 /** Published episodes (everything in dev), newest first. */
 export async function getEpisodes(): Promise<Episode[]> {

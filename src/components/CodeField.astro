@@ -1,0 +1,20 @@
+---
+// The code artwork behind the home page hero, drawn on two canvases by
+// src/scripts/home.ts: a blurred one that is always there, and a sharp one that
+// only shows around a ripple or the pointer. Without JavaScript it is the picture.
+import artwork from "../images/bg-fm.png";
+import helloWorld from "../images/hello-world.webp";
+---
+
+<div
+  class="at-field pointer-events-none absolute inset-y-0 right-0 -z-10 w-full select-none lg:w-[58%]"
+  data-field
+  data-hello={helloWorld.src}
+  aria-hidden="true"
+>
+  <canvas class="at-field-soft"></canvas>
+  <canvas></canvas>
+  <noscript>
+    <img src={artwork.src} alt="" width={1065} height={790} />
+  </noscript>
+</div>

@@ -40,6 +40,12 @@ This is a content-driven static site using Astro's content collections system:
 
 7. **Search (Algolia)**: `src/lib/search.ts` turns each published episode into one Algolia record, served at build time as `/search-index.json`. `pnpm search:index` (`scripts/algolia-index.mjs`) uploads `dist/search-index.json`, replacing the whole index and its settings; `--dry-run` only validates. `.github/workflows/algolia-index.yml` runs the dry run on pull requests and the upload on pushes to `main` (repo variable `ALGOLIA_APP_ID`, secret `ALGOLIA_ADMIN_API_KEY`). The header search dialog (`src/components/Search.tsx`) only renders when `PUBLIC_ALGOLIA_APP_ID` and `PUBLIC_ALGOLIA_SEARCH_KEY` are set at build time. The default index name `asynctalk_posts` lives in both `src/lib/search.ts` and the script, so change both together.
 
+8. **Motion**: every keyframe, timing and hover movement is in `src/motion.css`; the scripts in `src/scripts/` (`motion.ts` on every page, `home.ts`, `episodes.ts`, `chapters.ts`) only set custom properties and data attributes.
+   - An element enters with `data-in="rise|pop|cover|wipe|rule"` and an optional `style="--d:120ms"` delay. It plays once, when it comes into view.
+   - Movement goes inside `@media (prefers-reduced-motion: no-preference)`. Outside it, hover and focus change colour only. Nothing loops once a page has settled, and shownotes text never moves.
+   - Covers travel between pages through cross-document view transitions (`src/components/PageTransitions.astro`): an episode page names its cover `at-cover`, and a cover elsewhere takes part when it has `data-cover-for="<episode path>"`.
+   - On episodes with a `youtubeId`, transcript lines start the video at their time; with a `timeline` as well, `ChapterStrip.astro` shows the chapters under the videos and the Timeline card follows playback. When YouTube cannot be reached, a click starts the Bilibili player at that time instead.
+
 ## Important Development Notes
 
 - **No Testing Framework**: This project currently has no automated tests. When implementing features, manual testing is required.

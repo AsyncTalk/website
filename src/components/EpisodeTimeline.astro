@@ -1,26 +1,54 @@
 ---
+import { chapterSeconds, type Chapter } from "../lib/episodes";
+
 interface Props {
-  items: { time: string; title: string }[];
+  items: Chapter[];
+  // True when the page has the YouTube video: each chapter then starts it there,
+  // see src/scripts/chapters.ts.
+  playable?: boolean;
 }
 
-const { items } = Astro.props;
+const { items, playable = false } = Astro.props;
+const box =
+  "at-chapter relative flex w-full gap-4 py-[9px] pl-5 text-left group-last:pb-0";
 ---
 
 <aside
   aria-label="Timeline"
-  class="min-w-0 flex-[1_1_280px] rounded-xl border border-line p-6"
+  class="at-scrollbar min-w-0 flex-[1_1_280px] rounded-xl border border-line p-6 lg:sticky lg:top-22 lg:max-h-[calc(100vh-7rem)] lg:overflow-y-auto"
 >
   <h2 class="mb-4 font-display text-2xl font-bold text-ink">⏰ Timeline</h2>
-  <ol class="flex flex-col text-sm leading-relaxed text-body">
-    {
-      items.map((item) => (
-        <li class="flex gap-4 border-b border-line py-[9px] last:border-b-0 last:pb-0">
-          <span class="shrink-0 font-mono text-xs leading-[22px] text-primary">
-            {item.time}
-          </span>
-          <span class="min-w-0 break-words">{item.title}</span>
-        </li>
-      ))
-    }
-  </ol>
+  <div class="at-chapters relative -ml-1.5">
+    <ol class="flex flex-col text-sm leading-relaxed text-body">
+      {
+        items.map((item, index) => {
+          const inner = (
+            <>
+              <span class="shrink-0 font-mono text-xs leading-[22px] text-primary">
+                {item.time}
+              </span>
+              <span class="min-w-0 break-words">{item.title}</span>
+            </>
+          );
+          return (
+            <li class="group border-b border-line last:border-b-0">
+              {playable ? (
+                <button
+                  type="button"
+                  class={`${box} min-h-11 cursor-pointer`}
+                  data-chapter={index}
+                  data-seek={chapterSeconds(item.time)}
+                >
+                  {inner}
+                </button>
+              ) : (
+                <div class={box}>{inner}</div>
+              )}
+            </li>
+          );
+        })
+      }
+    </ol>
+    {playable && <span class="at-chapters-played" aria-hidden="true" />}
+  </div>
 </aside>

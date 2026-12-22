@@ -19,6 +19,8 @@ There is no dedicated test script; `pnpm build` is the primary verification comm
 
 The project uses Astro with TypeScript strict mode, React islands, MDX, and Tailwind CSS utilities. Follow existing formatting: two-space indentation in Astro/TS files, double quotes in most Astro imports and config files, and semicolons where nearby code uses them. Keep component filenames descriptive: preserve established PascalCase names such as `Player.astro` and `OpenGraph/OG.tsx`, and use lowercase hyphenated names where that pattern exists, such as `seo-tags.astro`.
 
+Animation lives in `src/motion.css`, driven by the small scripts in `src/scripts/`. Reuse its classes and `data-in` attributes instead of adding per-component transitions, and keep movement inside `prefers-reduced-motion: no-preference`. See "Motion" in `CLAUDE.md`.
+
 ## Content Guidelines
 
 New podcast episodes should be added to `src/content/posts` with the next `ep<number>.mdx` filename and a matching `slug`, for example `/posts/ep60`. Keep required frontmatter aligned with `src/content.config.ts`: `title`, `author`, `publicationDate`, `categories`, and `status`. Optional platform fields include `xyzLink`, `draftLink`, `youtubeId`, and `biliUrl`. Prefer Chinese copy for user-facing content.
