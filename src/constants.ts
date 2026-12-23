@@ -60,11 +60,18 @@ export const podcastChannels = [
   { type: 'spotify', title: 'Spotify', link: podcastLinks.spotify },
 ] as const;
 
+export const xChannel = {
+  type: 'x' as const,
+  url: 'https://x.com/AsyncTalk',
+  label: 'X（@asynctalk）',
+} as const;
+
 // Every place the show can be followed, for the homepage 收听渠道 section.
 // `type` picks the brand logo in src/components/ChannelLogo.astro.
 export type ChannelType =
   | keyof typeof podcastLinks
   | (typeof socialLinks)[number]['type']
+  | 'x'
   | 'rss';
 
 export const listenChannels: {
@@ -77,7 +84,8 @@ export const listenChannels: {
   { type: 'applePodcasts', title: 'Apple Podcast', kind: '播客', link: podcastLinks.applePodcasts },
   { type: 'spotify', title: 'Spotify', kind: '播客', link: podcastLinks.spotify },
   ...socialLinks.map((s) => ({ type: s.type, title: s.label, kind: '视频', link: s.url })),
-  { type: 'rss', title: 'RSS', kind: '订阅源', link: '/rss.xml' },
+  { type: 'x', title: 'X', kind: '动态', link: xChannel.url },
+  { type: 'rss', title: 'RSS', kind: '订阅', link: '/rss.xml' },
 ];
 
 // Border light of each channel card under the pointer. Picked to read on both the
@@ -89,6 +97,7 @@ export const channelColors: Record<ChannelType, string> = {
   youtube: '#ff0033',
   bilibili: '#00a1d6',
   xiaohongshu: '#ff2442',
+  x: '#71717a',
   rss: '#f26522',
 };
 

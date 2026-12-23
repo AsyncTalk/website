@@ -4,8 +4,10 @@
 const calm = matchMedia("(prefers-reduced-motion: reduce)");
 const reel = document.querySelector<HTMLElement>("[data-reel]");
 const list = reel?.parentElement;
+const rows = list?.querySelector<HTMLElement>(".at-rows");
 
 const LANE = 198; // from the list's right edge to the middle of the reel, in px
+const REEL_HALF = 88; // half of the 176px reel height
 
 if (reel && list) {
   const at = { x: 0, y: 0, toX: 0, toY: 0, tilt: 0 };
@@ -36,9 +38,10 @@ if (reel && list) {
     }
 
     const box = list.getBoundingClientRect();
+    const minY = (rows?.offsetTop ?? 0) + REEL_HALF;
     const drift = ((event.clientX - box.left) / box.width - 0.5) * 8;
     at.toX = box.width - LANE + drift;
-    at.toY = event.clientY - box.top;
+    at.toY = Math.max(minY, event.clientY - box.top);
     if (!reel.hasAttribute("data-on")) {
       at.x = at.toX;
       at.y = at.toY;

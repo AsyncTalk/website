@@ -5,7 +5,7 @@ import SEOTags from "./seo/seo-tags.astro";
 import Pagination from "./Pagination.astro";
 import { POSTS_PAGE_SIZE } from "../constants";
 import {
-  formatEpisodeDate,
+  formatCompactDate,
   getEpisodes,
   postsPageCount,
   postsPagePath,
@@ -25,7 +25,7 @@ const rows = episodes.slice((page - 1) * POSTS_PAGE_SIZE, page * POSTS_PAGE_SIZE
 const hasCovers = rows.some((post) => post.data.cover);
 
 const baseDescription =
-  "浏览 AsyncTalk 全部中文播客节目，涵盖 Web 开发、前端工程化、JavaScript、AI、开发者工具与技术职业成长。";
+  "AsyncTalk 全部节目归档：聚焦 Web 工程、AI 演进与一线开发实践。";
 const title =
   page > 1 ? `全部节目 第 ${page} 页｜AsyncTalk` : "全部节目｜AsyncTalk";
 const description =
@@ -50,20 +50,20 @@ const description =
           class="font-display text-3xl font-bold leading-snug text-ink sm:text-[40px]"
           data-in="wipe"
         >
-          AsyncTalk 全部节目
+          全部节目
         </h1>
         <p
-          class="mt-4 max-w-2xl leading-loose text-soft"
+          class="mt-3 max-w-2xl leading-loose text-soft"
           data-in="rise"
           style="--d:160ms"
         >
-          {baseDescription}
+          Web 工程、AI 演进与一线开发实践。
         </p>
       </div>
       <p class="font-mono text-[13px] text-mute">
-        共 {episodes.length} 期 · 第 <span class="text-primary">{page}</span> / {
+        共 {episodes.length} 期 · <span class="text-primary">{page}</span> / {
           pageCount
-        } 页
+        }
       </p>
     </div>
     <hr class="at-rule mb-2 mt-8" data-in="rule" />
@@ -90,10 +90,16 @@ const description =
                     {code}
                   </span>
                   <span class="flex min-w-0 flex-1 flex-col gap-2">
-                    <h2 class="font-display text-xl font-bold leading-normal text-ink transition-colors duration-150 group-hover:text-primary sm:text-[21px]">
+                    <h2
+                      class="line-clamp-2 font-display text-xl font-bold leading-normal text-ink transition-colors duration-150 group-hover:text-primary sm:line-clamp-1 sm:text-[21px]"
+                      data-tooltip={name}
+                    >
                       <span class="at-ul">{name}</span>
                     </h2>
-                    <span class="max-w-3xl text-sm leading-7 text-soft">
+                    <span
+                      class="line-clamp-2 max-w-3xl text-sm leading-7 text-soft sm:line-clamp-1"
+                      data-tooltip={post.data.excerpt}
+                    >
                       {post.data.excerpt}
                     </span>
                   </span>
@@ -102,10 +108,13 @@ const description =
                       class="font-mono text-[13px] text-mute"
                       datetime={post.data.publicationDate.toISOString()}
                     >
-                      {formatEpisodeDate(post.data.publicationDate)}
+                      {formatCompactDate(post.data.publicationDate)}
                     </time>
                     {tag && (
-                      <span class="rounded-md border border-line bg-chip px-2 py-0.5 text-xs text-mute">
+                      <span
+                        class="max-w-28 truncate rounded-md border border-line bg-chip px-2 py-0.5 text-xs text-mute"
+                        data-tooltip={tag}
+                      >
                         {tag}
                       </span>
                     )}

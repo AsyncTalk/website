@@ -2,12 +2,15 @@
 import PageLayout from "../layouts/Layout.astro";
 import SEOTags from "../components/seo/seo-tags.astro";
 import ChannelLogo from "../components/ChannelLogo.astro";
+import HostGrid from "../components/HostGrid.astro";
 import OutArrow from "../components/OutArrow.astro";
-import { authors, channelColors, socialLinks } from "../constants";
+import { channelColors, socialLinks, xChannel } from "../constants";
 
 const title = "联系我们｜AsyncTalk";
 const description =
-  "联系 AsyncTalk：意见与建议请发邮件至 async.talk@gmail.com，也可以通过 YouTube、Bilibili、小红书、X 或 GitHub 找到我们。";
+  "联系 AsyncTalk：节目建议、合作交流或网站反馈请发邮件至 async.talk@gmail.com，或在 YouTube、Bilibili、小红书、X 与 GitHub 找到我们。";
+
+const contactSocials = [...socialLinks, xChannel];
 ---
 
 <PageLayout>
@@ -19,112 +22,94 @@ const description =
   />
 
   <article class="mx-auto w-full max-w-3xl px-4 pb-24 pt-12 sm:px-6 sm:pt-16">
-    <p class="font-mono text-[13px] text-primary">Contact</p>
+    <p class="font-mono text-[13px] text-primary" data-in="rise">保持联系</p>
     <h1
       class="mt-3 font-display text-[32px] font-bold leading-tight text-ink sm:text-[44px]"
+      data-in="wipe"
+      style="--d:80ms"
     >
       联系我们
     </h1>
-    <p class="mt-6 text-[17px] leading-loose text-soft">
-      如果你有任何意见或者建议，无需顾及格式，可以直接发邮件。节目、网站和隐私相关的问题都使用下面同一个地址。
+    <p
+      class="mt-6 text-[17px] leading-loose text-soft"
+      data-in="rise"
+      style="--d:180ms"
+    >
+      节目建议、合作交流或网站反馈，不拘格式，随时来信。
     </p>
 
-    <div class="mt-12 space-y-12 text-[17px] leading-loose text-soft">
-      <section class="space-y-4">
+    <hr class="at-rule my-10" data-in="rule" />
+
+    <div class="space-y-14 text-[16px] leading-loose text-soft">
+      <section class="space-y-4" data-in="rise">
         <h2 class="font-display text-2xl font-bold text-ink">邮件</h2>
-        <p>
-          <a
-            href="mailto:async.talk@gmail.com"
-            class="font-display text-2xl text-primary hover:underline"
-            >async.talk@gmail.com</a
-          >
-        </p>
-        <p>
-          这是网站说明和多期节目里一直使用的联系邮箱。隐私政策里的问题也可以发到这里，我们会在这个邮箱回复。
-        </p>
+        <a
+          href="mailto:async.talk@gmail.com"
+          class="at-card flex items-center justify-between gap-4 rounded-xl border border-line bg-surface px-5 py-4 text-ink"
+        >
+          <span class="min-w-0">
+            <span class="block truncate font-display text-xl font-bold text-primary sm:text-2xl">
+              async.talk@gmail.com
+            </span>
+            <span class="mt-0.5 block text-xs text-mute">
+              节目反馈、商务合作与隐私咨询均直达此邮箱
+            </span>
+          </span>
+          <span class="shrink-0 text-primary"><OutArrow /></span>
+        </a>
       </section>
 
-      <section class="space-y-4">
-        <h2 class="font-display text-2xl font-bold text-ink">社交与视频</h2>
-        <p>页头和首页「收听渠道」里的社交账号：</p>
+      <section class="space-y-5">
+        <h2 class="font-display text-2xl font-bold text-ink" data-in="rise">
+          社交与视频
+        </h2>
         <ul class="grid gap-3 sm:grid-cols-2">
           {
-            socialLinks.map((link) => (
-              <li>
+            contactSocials.map((link, index) => (
+              <li data-in="rise" style={`--d:${index * 60}ms`}>
                 <a
                   href={link.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  class="at-card flex items-center gap-3 rounded-xl border border-line px-4 py-3 text-ink"
+                  class="at-card flex items-center gap-3 rounded-xl border border-line bg-surface px-4 py-3 text-ink"
                   style={`--brand:${channelColors[link.type]}`}
                 >
                   <ChannelLogo type={link.type} class="size-8 rounded-md" />
-                  <span class="min-w-0 flex-1">{link.label}</span>
+                  <span class="min-w-0 flex-1 truncate">{link.label}</span>
                   <span class="text-primary"><OutArrow /></span>
                 </a>
               </li>
             ))
           }
-          <li>
-            <a
-              href="https://x.com/AsyncTalk"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="at-card flex items-center gap-3 rounded-xl border border-line px-4 py-3 text-ink"
-            >
-              <span class="min-w-0 flex-1">X（@asynctalk）</span>
-              <span class="text-primary"><OutArrow /></span>
-            </a>
-          </li>
         </ul>
-        <p class="text-sm text-mute">
-          YouTube、Bilibili 和小红书来自站点配置。X 账号与页面里的
-          <span class="text-ink">@asynctalk</span> 以及节目备注中的链接一致。
-        </p>
       </section>
 
-      <section class="space-y-4">
-        <h2 class="font-display text-2xl font-bold text-ink">GitHub</h2>
+      <section class="space-y-4" data-in="rise">
+        <h2 class="font-display text-2xl font-bold text-ink">开源仓库</h2>
         <p>
-          网站仓库是
+          本站开源于
           <a
             href="https://github.com/AsyncTalk/website"
-            class="text-primary hover:underline"
+            class="text-primary"
             target="_blank"
-            rel="noopener noreferrer">github.com/AsyncTalk/website ↗</a
-          >。关于网站本身的问题，在
+            rel="noopener noreferrer"
+            ><span class="at-ul">AsyncTalk/website</span> ↗</a
+          >，遇到问题或有改进想法，欢迎直接提交
           <a
             href="https://github.com/AsyncTalk/website/issues"
-            class="text-primary hover:underline"
+            class="text-primary"
             target="_blank"
-            rel="noopener noreferrer">Issues ↗</a
-          >
-          里提出即可，不需要特定模板。
+            rel="noopener noreferrer"
+            ><span class="at-ul">Issue</span> ↗</a
+          >。
         </p>
       </section>
 
-      <section class="space-y-4">
-        <h2 class="font-display text-2xl font-bold text-ink">主播</h2>
-        <ul class="space-y-3">
-          {
-            authors.map((host) => (
-              <li>
-                {host.link ? (
-                  <a
-                    href={host.link}
-                    class="text-primary hover:underline"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    {host.name} ↗
-                  </a>
-                ) : (
-                  <span class="text-ink">{host.name}</span>
-                )}
-              </li>
-            ))
-          }
-        </ul>
+      <section class="space-y-5">
+        <h2 class="font-display text-2xl font-bold text-ink" data-in="rise">
+          主播
+        </h2>
+        <HostGrid cols={2} />
       </section>
     </div>
   </article>

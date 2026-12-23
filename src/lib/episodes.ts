@@ -46,6 +46,17 @@ const longDate = new Intl.DateTimeFormat("zh-CN", {
   timeZone: "Asia/Shanghai",
 });
 
+const compactDate = new Intl.DateTimeFormat("zh-CN", {
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+  timeZone: "Asia/Shanghai",
+});
+
 export function formatEpisodeDate(date: Date) {
   return longDate.format(date);
+}
+
+export function formatCompactDate(date: Date) {
+  return compactDate.format(date).replaceAll("/", ".");
 }

@@ -8,17 +8,18 @@ import Player from "../components/Player.astro";
 import SectionHeading from "../components/SectionHeading.astro";
 import EpisodeChannels from "../components/EpisodeChannels.astro";
 import ChannelLogo from "../components/ChannelLogo.astro";
+import HostGrid from "../components/HostGrid.astro";
 import OutArrow from "../components/OutArrow.astro";
 import Tags from "../components/tags/tags.astro";
 import {
-  authors,
   channelColors,
   listenChannels,
   podcastLinks,
   socialLinks,
+  xChannel,
 } from "../constants";
 import {
-  formatEpisodeDate,
+  formatCompactDate,
   getEpisodes,
   splitEpisodeTitle,
 } from "../lib/episodes";
@@ -33,7 +34,7 @@ import {
 
 const title = "AsyncTalk｜和我们一起，将 Web 开发带向下一个高度";
 const description =
-  "AsyncTalk 是一档关注 Web 开发、前端工程化与 AI 的中文播客，分享前沿技术、工程实践与开发者观点。和我们一起，将 Web 开发带向下一个高度。";
+  "AsyncTalk 中文技术播客：聚焦 Web 工程与 AI 演进，分享一线实践与独立判断。和我们一起，将 Web 开发带向下一个高度。";
 const homeUrl = new URL("/", Astro.site ?? SITE_URL).toString();
 const organizationId = `${homeUrl}#organization`;
 const podcastId = `${homeUrl}#podcast`;
@@ -41,6 +42,7 @@ const logoUrl = new URL("/android-chrome-512x512.png", homeUrl).toString();
 const sameAs = compactUrls([
   ...Object.values(podcastLinks),
   ...socialLinks.map((link) => link.url),
+  xChannel.url,
 ]);
 
 const episodes = await getEpisodes();
@@ -57,24 +59,6 @@ const latestChannels = latest
       Boolean(channel.href),
     )
   : [];
-
-// Host avatars, keyed by the file name: src/assets/avatars/<author id>.<ext>
-const avatars = Object.fromEntries(
-  Object.entries(
-    import.meta.glob<{ default: ImageMetadata }>(
-      "../assets/avatars/*.{jpg,jpeg,png,webp,avif}",
-      { eager: true },
-    ),
-  ).map(([path, mod]) => [
-    path.split("/").pop()!.replace(/\.\w+$/, ""),
-    mod.default,
-  ]),
-);
-
-function linkLabel(link: string) {
-  const url = new URL(link);
-  return `${url.hostname.replace(/^www\./, "")}${url.pathname.replace(/\/$/, "")}`;
-}
 ---
 
 <PageLayout>
@@ -148,7 +132,7 @@ function linkLabel(link: string) {
         data-in="rise"
         style="--d:820ms"
       >
-        关注 Web 开发、前端工程化与 AI，分享前沿技术、工程实践与开发者观点。
+        聚焦 Web 工程与 AI 演进，分享一线实践与独立判断。
       </p>
       <div
         class="mt-1 flex flex-wrap items-center gap-x-7 gap-y-4"
@@ -159,9 +143,10 @@ function linkLabel(link: string) {
           latest && latestTitle && (
             <Player
               link={latestPath}
-              label="收听最新一期"
+              label="最新一期"
               title={`${latestTitle.code} ${latest.data.subtitle || latestTitle.name}`}
               external={false}
+              compact
             />
           )
         }
@@ -169,7 +154,7 @@ function linkLabel(link: string) {
           href="/posts/"
           class="flex min-h-11 items-center gap-1.5 text-[15px] text-primary"
         >
-          <span class="at-ul">浏览全部 {episodes.length} 期节目</span>
+          <span class="at-ul">全部 {episodes.length} 期</span>
           <span class="at-arrow">→</span>
         </a>
       </div>
@@ -215,7 +200,7 @@ function linkLabel(link: string) {
             >
               <span class="text-primary">{latestTitle.code}</span>
               <time datetime={latest.data.publicationDate.toISOString()}>
-                {formatEpisodeDate(latest.data.publicationDate)}
+                {formatCompactDate(latest.data.publicationDate)}
               </time>
               <span>{latest.data.author}</span>
             </p>
@@ -229,13 +214,14 @@ function linkLabel(link: string) {
               </a>
             </h3>
             <p
-              class="max-w-2xl leading-loose text-soft"
+              class="line-clamp-2 max-w-2xl leading-loose text-soft"
               data-in="rise"
+              data-tooltip={latest.data.excerpt}
               style="--d:200ms"
             >
               {latest.data.excerpt}
             </p>
-            <Tags tags={latest.data.categories.slice(0, 4)} delay={280} />
+            <Tags tags={latest.data.categories} max={4} delay={280} />
             {latestChannels.length > 0 && (
               <EpisodeChannels channels={latestChannels} delay={380} />
             )}
@@ -249,7 +235,7 @@ function linkLabel(link: string) {
               <li data-in="rise" style={`--d:${index * 90}ms`}>
                 <a
                   href={episodePath(post.id)}
-                  class="at-card flex h-full gap-5 rounded-xl border border-line p-4"
+                  class="at-card flex h-full gap-5 rounded-xl border border-line bg-surface p-4"
                 >
                   {post.data.cover && (
                     <span
@@ -268,9 +254,12 @@ function linkLabel(link: string) {
                   <span class="flex min-w-0 flex-col gap-2">
                     <span class="font-mono text-xs text-mute">
                       <span class="text-primary">{code}</span> ·{" "}
-                      {formatEpisodeDate(post.data.publicationDate)}
+                      {formatCompactDate(post.data.publicationDate)}
                     </span>
-                    <span class="font-display text-[19px] font-bold leading-normal text-ink">
+                    <span
+                      class="line-clamp-3 font-display text-[19px] font-bold leading-normal text-ink"
+                      data-tooltip={name}
+                    >
                       {name}
                     </span>
                   </span>
@@ -287,85 +276,36 @@ function linkLabel(link: string) {
     <SectionHeading index="02" title="收听渠道" />
     <ul class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
       {
-        listenChannels.map((channel, index) => (
-          <li data-in="rise" style={`--d:${(index % 4) * 60}ms`}>
-            <a
-              href={channel.link}
-              target="_blank"
-              rel="noopener noreferrer"
-              class="at-card flex items-center gap-4 rounded-xl border border-line px-5 py-4 text-ink"
-              style={`--brand:${channelColors[channel.type]}`}
-            >
-              <ChannelLogo type={channel.type} />
-              <span class="flex min-w-0 flex-1 flex-col leading-normal">
-                <span class="text-[17px]">{channel.title}</span>
-                <span class="text-xs text-mute">{channel.kind}</span>
-              </span>
-              <span class="text-primary">
-                <OutArrow />
-              </span>
-            </a>
-          </li>
-        ))
+        listenChannels.map((channel, index) => {
+          const isExternal = channel.link.startsWith("http");
+          return (
+            <li data-in="rise" style={`--d:${(index % 4) * 60}ms`}>
+              <a
+                href={channel.link}
+                target={isExternal ? "_blank" : undefined}
+                rel={isExternal ? "noopener noreferrer" : undefined}
+                class="at-card flex items-center gap-4 rounded-xl border border-line bg-surface px-5 py-4 text-ink"
+                style={`--brand:${channelColors[channel.type]}`}
+              >
+                <ChannelLogo type={channel.type} />
+                <span class="flex min-w-0 flex-1 flex-col leading-normal">
+                  <span class="truncate text-[17px]">{channel.title}</span>
+                  <span class="text-xs text-mute">{channel.kind}</span>
+                </span>
+                <span class="text-primary">
+                  <OutArrow />
+                </span>
+              </a>
+            </li>
+          );
+        })
       }
     </ul>
   </section>
 
   <section class="mx-auto max-w-6xl px-4 pb-24 pt-14 sm:px-6">
     <SectionHeading index="03" title="主播" />
-    <ul class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4" data-hosts>
-      {
-        authors.map((host, index) => {
-          const inner = (
-            <>
-              <span class="at-voice" style={`--voice:${host.color}`}>
-                {avatars[host.id] ? (
-                  <Image
-                    src={avatars[host.id]}
-                    alt=""
-                    width={112}
-                    height={112}
-                    class="size-14 rounded-full object-cover ring-1 ring-line"
-                  />
-                ) : (
-                  <span
-                    aria-hidden="true"
-                    class="flex size-14 items-center justify-center rounded-full font-display text-xl font-bold text-white"
-                    style={`background-color: ${host.color}`}
-                  >
-                    {host.initial}
-                  </span>
-                )}
-              </span>
-              <span class="flex min-w-0 flex-col leading-normal">
-                <span class="text-[17px]">{host.name}</span>
-                <span class="truncate text-xs text-mute">
-                  {host.link ? `${linkLabel(host.link)} ↗` : "主播"}
-                </span>
-              </span>
-            </>
-          );
-          const box =
-            "at-card flex items-center gap-4 rounded-xl border border-line px-5 py-4 text-ink";
-          return (
-            <li data-in="rise" style={`--d:${index * 70}ms`}>
-              {host.link ? (
-                <a
-                  href={host.link}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  class={box}
-                >
-                  {inner}
-                </a>
-              ) : (
-                <div class={box}>{inner}</div>
-              )}
-            </li>
-          );
-        })
-      }
-    </ul>
+    <HostGrid cols={4} speaking />
   </section>
 </PageLayout>
 

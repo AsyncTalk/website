@@ -33,7 +33,7 @@ const onEpisode = path.startsWith("/posts/") && !onEpisodeIndex;
           height={32}
           class="shrink-0 rounded-md"
         />
-        <span class="hidden sm:inline">Async Talk Podcast</span>
+        <span class="hidden font-medium tracking-tight sm:inline">AsyncTalk</span>
       </a>
       <nav aria-label="收听渠道" class="hidden lg:block">
         <ul class="flex items-center gap-5 text-sm text-soft">
@@ -67,7 +67,8 @@ const onEpisode = path.startsWith("/posts/") && !onEpisodeIndex;
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label={s.label}
-                title={s.label}
+                data-tooltip={s.label}
+                data-tooltip-always
                 class="flex size-11 items-center justify-center transition-opacity duration-100 hover:opacity-80"
               >
                 <ChannelLogo type={s.type} class="size-6 rounded-md" />
