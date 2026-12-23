@@ -11,19 +11,23 @@ const { youtubeId, bilibiliUrl } = Astro.props
 
 <div
   class:list={[
-    "gap-4 grid grid-cols-1",
+    "grid grid-cols-1 gap-4",
     { "md:grid-cols-2": bilibiliUrl },
   ]}
 >
-  <YouTube id={youtubeId} class="flex-1 aspect-video" />
+  <div class="overflow-hidden rounded-xl border border-line bg-surface">
+    <YouTube id={youtubeId} class="aspect-video w-full" />
+  </div>
   {
     bilibiliUrl && (
-      <iframe
-        src={bilibiliUrl}
-        data-bilibili
-        allowfullscreen="true"
-        class="flex-1 aspect-video border-0"
-      />
+      <div class="overflow-hidden rounded-xl border border-line bg-surface">
+        <iframe
+          src={bilibiliUrl}
+          data-bilibili
+          allowfullscreen="true"
+          class="aspect-video w-full border-0"
+        />
+      </div>
     )
   }
 </div>

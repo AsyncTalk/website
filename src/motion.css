@@ -257,7 +257,7 @@
 }
 
 .at-field :is(.at-field-soft, img) {
-  opacity: 0.3;
+  opacity: 0.16;
   filter: blur(3px);
 }
 
@@ -269,7 +269,7 @@
 
 @media (prefers-color-scheme: dark) {
   .at-field :is(.at-field-soft, img) {
-    opacity: 0.25;
+    opacity: 0.14;
   }
 
   @media (width >= 64rem) {
@@ -885,5 +885,54 @@
       transform: translateY(calc(var(--row, 0) * -176px));
       transition: transform 0.6s var(--at-settle);
     }
+  }
+}
+
+/* ---- Floating tooltip for truncated copy and compact indicators ---- */
+.at-tooltip {
+  position: fixed;
+  inset: auto;
+  top: 0;
+  left: 0;
+  z-index: 60;
+  margin: 0;
+  max-width: min(26rem, calc(100vw - 1.5rem));
+  padding: 0.625rem 0.875rem;
+  border: 1px solid var(--at-tooltip-border);
+  border-radius: 0.75rem;
+  background: var(--at-tooltip-bg);
+  color: var(--at-body);
+  box-shadow: var(--at-tooltip-shadow);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  font-size: 0.8125rem;
+  line-height: 1.65;
+  letter-spacing: 0.01em;
+  text-wrap: pretty;
+  word-break: break-word;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate3d(var(--tx, 0px), var(--ty, 0px), 0);
+}
+
+.at-tooltip[data-open] {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .at-tooltip {
+    transform: translate3d(var(--tx, 0px), calc(var(--ty, 0px) + var(--shift, 5px)), 0)
+      scale(0.985);
+    transition:
+      opacity 0.16s ease-out,
+      transform 0.22s var(--at-settle);
+  }
+
+  .at-tooltip[data-placement="bottom"] {
+    --shift: -5px;
+  }
+
+  .at-tooltip[data-open] {
+    transform: translate3d(var(--tx, 0px), var(--ty, 0px), 0) scale(1);
   }
 }

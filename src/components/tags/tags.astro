@@ -3,14 +3,18 @@ type Props = {
   tags: string[];
   // Entrance delay of the first tag, in ms.
   delay?: number;
+  // Optional visual cap; extra tags reveal via tooltip and expand on click.
+  max?: number;
 };
 
-const { tags, delay = 0 } = Astro.props;
+const { tags, delay = 0, max } = Astro.props;
+const visible = max && tags.length > max ? tags.slice(0, max) : tags;
+const hidden = max && tags.length > max ? tags.slice(max) : [];
 ---
 
-<ul class="flex flex-wrap gap-2">
+<ul class="flex flex-wrap items-center gap-2">
   {
-    tags.map((x, index) => (
+    visible.map((x, index) => (
       <li
         class="rounded-md border border-line bg-chip px-2 py-0.5 text-xs text-mute"
         data-in="pop"
@@ -19,5 +23,35 @@ const { tags, delay = 0 } = Astro.props;
         {x}
       </li>
     ))
+  }
+  {
+    hidden.map((x) => (
+      <li
+        hidden
+        data-tag-extra
+        class="rounded-md border border-line bg-chip px-2 py-0.5 text-xs text-mute"
+      >
+        {x}
+      </li>
+    ))
+  }
+  {
+    hidden.length > 0 && (
+      <li
+        data-in="pop"
+        style={`--d:${delay + visible.length * 35}ms`}
+      >
+        <button
+          type="button"
+          data-tags-more
+          data-tooltip={hidden.join(" · ")}
+          data-tooltip-always
+          aria-label={`展开其余 ${hidden.length} 个标签：${hidden.join("、")}`}
+          class="cursor-pointer rounded-md border border-line bg-surface px-2 py-0.5 font-mono text-xs text-soft transition-colors duration-150 hover:border-primary hover:text-primary"
+        >
+          +{hidden.length}
+        </button>
+      </li>
+    )
   }
 </ul>

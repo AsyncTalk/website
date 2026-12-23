@@ -91,10 +91,9 @@ const youtubeHref = youtubeUrl(frontData.youtubeId);
 const biliHref = getBilibiliUrl(frontData.biliUrl);
 const sameAs = compactUrls([xyzHref, youtubeHref, biliHref]);
 const channels = [
-  { type: "xiaoyuzhou" as const, label: "小宇宙", href: xyzHref },
   { type: "youtube" as const, label: "YouTube", href: youtubeHref },
   { type: "bilibili" as const, label: "Bilibili", href: biliHref },
-  { label: "Notion 草稿", href: frontData.draftLink },
+  { label: "节目草稿", href: frontData.draftLink },
 ].filter((channel): channel is typeof channel & { href: string } =>
   Boolean(channel.href),
 );
@@ -161,7 +160,7 @@ const transcriptText = transcript.map((paragraph) => paragraph.text).join("\n");
       })}
     />
   </SEOTags>
-  <div class="mx-auto w-full max-w-6xl px-4 pb-24 pt-6 sm:px-6 sm:pt-8">
+  <div class="mx-auto w-full max-w-6xl px-4 pb-16 pt-6 sm:px-6 sm:pt-8">
     <nav
       aria-label="面包屑"
       class="flex items-center gap-2.5 font-mono text-[13px] text-mute"
@@ -180,8 +179,8 @@ const transcriptText = transcript.map((paragraph) => paragraph.text).join("\n");
     {
       isPreRelease && (
         <WarningAlert
-          title="预发布内容"
-          description="请注意. 此内容正在预发布中，内容可能会更改."
+          title="抢先预览"
+          description="本期尚未正式发布，内容仍可能调整。"
         />
       )
     }
@@ -197,20 +196,17 @@ const transcriptText = transcript.map((paragraph) => paragraph.text).join("\n");
           style="--d:60ms"
         >
           <span class="text-primary">{episodeTitle.code}</span>
-          <time
-            datetime={frontData.publicationDate.toISOString()}
-            title={frontData.publicationDate.toISOString()}
-          >
+          <time datetime={frontData.publicationDate.toISOString()}>
             {formatEpisodeDate(frontData.publicationDate)}
           </time>
           <span>{frontData.author}</span>
         </p>
         <h1
-          class="at-gradient-title font-display text-[28px] font-bold leading-tight sm:text-[44px] sm:leading-tight"
+          class="at-gradient-title font-display text-[28px] font-bold leading-tight sm:text-[42px] sm:leading-tight"
           data-in="wipe"
           style="--d:120ms"
         >
-          {frontData.title}
+          {episodeTitle.name}
         </h1>
         <p
           class="max-w-2xl leading-loose text-soft"
@@ -222,12 +218,16 @@ const transcriptText = transcript.map((paragraph) => paragraph.text).join("\n");
         {
           post.data.xyzLink && (
             <div data-in="rise" style="--d:380ms">
-              <Player link={post.data.xyzLink} title="在小宇宙收听本期" />
+              <Player
+                link={post.data.xyzLink}
+                label="音频播客"
+                title="在小宇宙收听"
+              />
             </div>
           )
         }
         {channels.length > 0 && <EpisodeChannels channels={channels} delay={440} />}
-        {tags.length > 0 && <Tags tags={tags} delay={480} />}
+        {tags.length > 0 && <Tags tags={tags} max={5} delay={480} />}
       </div>
     </header>
 
@@ -308,17 +308,17 @@ const transcriptText = transcript.map((paragraph) => paragraph.text).join("\n");
       {
         neighbours.map(({ label, post: neighbour, back }) => {
           const box = [
-            "at-card flex flex-col gap-1.5 overflow-hidden rounded-xl border border-line px-6 py-5",
+            "at-card flex flex-col gap-1.5 overflow-hidden rounded-xl border border-line bg-surface px-6 py-5",
             { "sm:items-end sm:text-right": !back },
           ];
           if (!neighbour) {
             return (
               <a href="/posts/" class:list={box}>
                 <span class="font-mono text-xs text-mute">
-                  全部节目 <span class="at-arrow">→</span>
+                  节目归档 <span class="at-arrow">→</span>
                 </span>
                 <span class="font-display text-[19px] font-bold leading-normal text-ink">
-                  浏览全部节目
+                  查看全部节目
                 </span>
               </a>
             );
@@ -337,9 +337,10 @@ const transcriptText = transcript.map((paragraph) => paragraph.text).join("\n");
               </span>
               <span
                 class:list={[
-                  "font-display text-[19px] font-bold leading-normal text-ink",
+                  "line-clamp-2 font-display text-[19px] font-bold leading-normal text-ink",
                   neighbourCover && (back ? "pr-24" : "pr-24 sm:pl-24 sm:pr-0"),
                 ]}
+                data-tooltip={name}
               >
                 {name}
               </span>
@@ -363,7 +364,7 @@ const transcriptText = transcript.map((paragraph) => paragraph.text).join("\n");
       }
     </nav>
 
-    <div class="mt-10">
+    <div class="mt-8">
       <AdSense />
     </div>
   </div>

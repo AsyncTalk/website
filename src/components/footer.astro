@@ -24,35 +24,38 @@ import { authors, evonia } from "../constants";
         和我们一起，将 Web 开发带向下一个高度
       </p>
     </div>
-    <nav aria-label="页脚">
+    <nav aria-label="页脚" class="flex flex-col gap-2 md:items-end">
       <ul
-        class="flex flex-wrap items-center gap-x-7 text-[13px] text-primary"
+        class="flex flex-wrap items-center gap-x-6 text-[13px] text-soft"
       >
         <li>
-          <a href="/posts/" class="flex min-h-11 items-center"
+          <a href="/posts/" class="flex min-h-10 items-center transition-colors duration-150 hover:text-ink"
             ><span class="at-ul">全部节目</span></a
           >
         </li>
         <li>
-          <a href="/about/" class="flex min-h-11 items-center"
+          <a href="/about/" class="flex min-h-10 items-center transition-colors duration-150 hover:text-ink"
             ><span class="at-ul">关于</span></a
           >
         </li>
         <li>
-          <a href="/contact/" class="flex min-h-11 items-center"
+          <a href="/contact/" class="flex min-h-10 items-center transition-colors duration-150 hover:text-ink"
             ><span class="at-ul">联系</span></a
           >
         </li>
         <li>
-          <a href="/privacy/" class="flex min-h-11 items-center"
+          <a href="/privacy/" class="flex min-h-10 items-center transition-colors duration-150 hover:text-ink"
             ><span class="at-ul">隐私政策</span></a
           >
         </li>
         <li>
-          <a href="/rss.xml" class="flex min-h-11 items-center"
+          <a href="/rss.xml" class="flex min-h-10 items-center transition-colors duration-150 hover:text-primary"
             ><span class="at-ul">RSS</span></a
           >
         </li>
+      </ul>
+      <ul class="flex flex-wrap items-center gap-x-5 text-xs text-mute">
+        <li class="select-none text-mute/70">主播</li>
         {
           authors.map((x) => (
             <li>
@@ -60,12 +63,13 @@ import { authors, evonia } from "../constants";
                 <a
                   href={x.link}
                   target="_blank"
-                  class="flex min-h-11 items-center"
+                  rel="noopener noreferrer"
+                  class="flex min-h-9 items-center transition-colors duration-150 hover:text-ink"
                 >
                   <span class="at-ul">{x.name}</span>
                 </a>
               ) : (
-                <span class="flex min-h-11 items-center">{x.name}</span>
+                <span class="flex min-h-9 items-center">{x.name}</span>
               )}
             </li>
           ))
@@ -78,7 +82,7 @@ import { authors, evonia } from "../constants";
       href={evonia.url}
       target="_blank"
       rel="noopener noreferrer"
-      class="inline-flex min-h-11 items-center gap-2 text-xs text-mute transition-colors duration-100 hover:text-ink"
+      class="inline-flex min-h-10 items-center gap-2 text-xs text-mute transition-colors duration-100 hover:text-ink"
     >
       <picture>
         <source srcset={evonia.logoDark} media="(prefers-color-scheme: dark)" />

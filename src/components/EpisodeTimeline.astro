@@ -10,14 +10,17 @@ interface Props {
 
 const { items, playable = false } = Astro.props;
 const box =
-  "at-chapter relative flex w-full gap-4 py-[9px] pl-5 text-left group-last:pb-0";
+  "at-chapter relative flex w-full gap-4 py-2 pl-5 text-left group-last:pb-0";
 ---
 
 <aside
-  aria-label="Timeline"
-  class="at-scrollbar min-w-0 flex-[1_1_280px] rounded-xl border border-line p-6 lg:sticky lg:top-22 lg:max-h-[calc(100vh-7rem)] lg:overflow-y-auto"
+  aria-label="时间轴"
+  class="at-scrollbar min-w-0 flex-[1_1_280px] rounded-xl border border-line bg-surface p-6 lg:sticky lg:top-22 lg:max-h-[calc(100vh-7rem)] lg:overflow-y-auto"
 >
-  <h2 class="mb-4 font-display text-2xl font-bold text-ink">⏰ Timeline</h2>
+  <div class="mb-4 flex items-baseline justify-between gap-3">
+    <h2 class="font-display text-xl font-bold text-ink">时间轴</h2>
+    <span class="font-mono text-xs text-mute">{items.length} 节</span>
+  </div>
   <div class="at-chapters relative -ml-1.5">
     <ol class="flex flex-col text-sm leading-relaxed text-body">
       {
@@ -27,7 +30,12 @@ const box =
               <span class="shrink-0 font-mono text-xs leading-[22px] text-primary">
                 {item.time}
               </span>
-              <span class="min-w-0 break-words">{item.title}</span>
+              <span
+                class="line-clamp-1 min-w-0 break-words"
+                data-tooltip={item.title}
+              >
+                {item.title}
+              </span>
             </>
           );
           return (
@@ -35,7 +43,7 @@ const box =
               {playable ? (
                 <button
                   type="button"
-                  class={`${box} min-h-11 cursor-pointer`}
+                  class={`${box} min-h-10 cursor-pointer`}
                   data-chapter={index}
                   data-seek={chapterSeconds(item.time)}
                 >

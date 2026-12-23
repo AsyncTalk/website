@@ -1,0 +1,102 @@
+---
+import { Image } from "astro:assets";
+import OutArrow from "./OutArrow.astro";
+import { authors } from "../constants";
+
+interface Props {
+  cols?: 2 | 4;
+  speaking?: boolean;
+}
+
+const { cols = 4, speaking = false } = Astro.props;
+
+// Host avatars, keyed by the file name: src/assets/avatars/<author id>.<ext>
+const avatars = Object.fromEntries(
+  Object.entries(
+    import.meta.glob<{ default: ImageMetadata }>(
+      "../assets/avatars/*.{jpg,jpeg,png,webp,avif}",
+      { eager: true },
+    ),
+  ).map(([path, mod]) => [
+    path.split("/").pop()!.replace(/\.\w+$/, ""),
+    mod.default,
+  ]),
+);
+
+function linkLabel(link: string) {
+  const url = new URL(link);
+  return `${url.hostname.replace(/^www\./, "")}${url.pathname.replace(/\/$/, "")}`;
+}
+
+const gridClass =
+  cols === 4 ? "grid gap-4 sm:grid-cols-2 lg:grid-cols-4" : "grid gap-3 sm:grid-cols-2";
+const avatarSize = cols === 4 ? "size-14" : "size-11";
+const avatarPx = cols === 4 ? 112 : 88;
+const cardPadding = cols === 4 ? "px-5 py-4" : "px-4 py-3";
+---
+
+<ul class={gridClass} data-hosts={speaking ? "" : undefined}>
+  {
+    authors.map((host, index) => {
+      const label = host.link ? linkLabel(host.link) : "常驻主播";
+      const inner = (
+        <>
+          <span class="at-voice" style={`--voice:${host.color}`}>
+            {avatars[host.id] ? (
+              <Image
+                src={avatars[host.id]}
+                alt=""
+                width={avatarPx}
+                height={avatarPx}
+                class={`${avatarSize} rounded-full object-cover ring-1 ring-line`}
+              />
+            ) : (
+              <span
+                aria-hidden="true"
+                class:list={[
+                  avatarSize,
+                  "flex items-center justify-center rounded-full font-display font-bold text-white",
+                  cols === 4 ? "text-xl" : "text-base",
+                ]}
+                style={`background-color: ${host.color}`}
+              >
+                {host.initial}
+              </span>
+            )}
+          </span>
+          <span class="flex min-w-0 flex-1 flex-col leading-normal">
+            <span class={cols === 4 ? "text-[17px]" : "text-base"}>{host.name}</span>
+            <span
+              class="truncate text-xs text-mute"
+              data-tooltip={label}
+            >
+              {label}
+            </span>
+          </span>
+          {host.link && (
+            <span class="shrink-0 text-primary">
+              <OutArrow />
+            </span>
+          )}
+        </>
+      );
+      const box = `at-card flex items-center gap-4 rounded-xl border border-line bg-surface ${cardPadding} text-ink`;
+      return (
+        <li data-in="rise" style={`--d:${index * 70}ms`}>
+          {host.link ? (
+            <a
+              href={host.link}
+              target="_blank"
+              rel="noopener noreferrer"
+              class={box}
+            >
+              {inner}
+            </a>
+          ) : (
+            <div class={box}>{inner}</div>
+          )}
+        </li>
+      );
+    })
+  }
+</ul>

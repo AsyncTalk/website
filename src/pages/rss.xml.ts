@@ -45,7 +45,7 @@ export async function GET(context: APIContext) {
   return rss({
     title: "AsyncTalk｜和我们一起，将 Web 开发带向下一个高度",
     description:
-      "关注 Web 开发、前端工程化与 AI，分享前沿技术、工程实践与开发者观点。和我们一起，将 Web 开发带向下一个高度。",
+      "AsyncTalk 中文技术播客：聚焦 Web 工程与 AI 演进，分享一线实践与独立判断。和我们一起，将 Web 开发带向下一个高度。",
     site,
     xmlns: { itunes: "http://www.itunes.com/dtds/podcast-1.0/" },
     customData: "<language>zh-CN</language>",

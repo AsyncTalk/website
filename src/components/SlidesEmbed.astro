@@ -1,4 +1,6 @@
 ---
+import OutArrow from "./OutArrow.astro";
+
 interface Props {
   src: string
   title?: string
@@ -10,17 +12,18 @@ const { src, title } = Astro.props
 <div class="w-full">
   <iframe
     src={src}
-    title={title ?? 'Slides'}
+    title={title ?? '幻灯片'}
     allowfullscreen="true"
     loading="lazy"
-    class="w-full aspect-video border-0 rounded-lg border border-line"
+    class="aspect-video w-full rounded-xl border border-line bg-surface"
   ></iframe>
   <a
     href={src}
     target="_blank"
     referrerpolicy="no-referrer"
-    class="mt-2 inline-flex min-h-11 items-center text-[13px] text-primary hover:underline"
+    class="mt-2 inline-flex min-h-10 items-center gap-1.5 text-[13px] text-primary"
   >
-    在新标签页打开幻灯片 ↗
+    <span class="at-ul">全屏查看幻灯片</span>
+    <OutArrow />
   </a>
 </div>

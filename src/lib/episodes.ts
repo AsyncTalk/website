@@ -39,13 +39,13 @@ export function postsPagePath(page: number) {
   return page <= 1 ? "/posts/" : `/posts/page/${page}/`;
 }
 
-const longDate = new Intl.DateTimeFormat("zh-CN", {
+const compactDate = new Intl.DateTimeFormat("zh-CN", {
   year: "numeric",
-  month: "long",
-  day: "numeric",
+  month: "2-digit",
+  day: "2-digit",
   timeZone: "Asia/Shanghai",
 });
 
 export function formatEpisodeDate(date: Date) {
-  return longDate.format(date);
+  return compactDate.format(date).replaceAll("/", ".");
 }

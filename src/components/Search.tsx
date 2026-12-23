@@ -220,7 +220,8 @@ export default function Search({ appId, searchKey, indexName }: SearchConfig) {
         type="button"
         onClick={open}
         aria-label="搜索节目"
-        title="搜索节目"
+        data-tooltip="搜索节目（⌘K）"
+        data-tooltip-always=""
         aria-haspopup="dialog"
         className="flex size-11 cursor-pointer items-center justify-center text-soft transition-colors duration-100 hover:text-ink"
       >
@@ -257,7 +258,7 @@ export default function Search({ appId, searchKey, indexName }: SearchConfig) {
               autoComplete="off"
               spellCheck={false}
               enterKeyHint="search"
-              placeholder="搜索节目标题、话题或 Shownotes"
+              placeholder="搜索标题、话题或内容…"
               value={query}
               onChange={(event) => setQuery(event.target.value)}
               onKeyDown={onInputKeyDown}
@@ -295,15 +296,21 @@ export default function Search({ appId, searchKey, indexName }: SearchConfig) {
                   className="border-b border-line last:border-b-0 aria-selected:bg-chip"
                 >
                   <a href={hit.url} tabIndex={-1} className="block px-4 py-3">
-                    <span className="flex items-baseline gap-2">
+                    <span className="flex min-w-0 items-baseline gap-2">
                       <span className="shrink-0 font-mono text-xs text-primary">
                         {hit.code}
                       </span>
-                      <span className="font-display text-base text-ink">
+                      <span
+                        className="truncate font-display text-base text-ink"
+                        data-tooltip={hit.name}
+                      >
                         {highlighted(hitTitle(hit))}
                       </span>
                     </span>
-                    <span className="mt-1 line-clamp-2 block text-[13px] leading-relaxed text-soft">
+                    <span
+                      className="mt-1 line-clamp-2 block text-[13px] leading-relaxed text-soft"
+                      data-tooltip={hit.excerpt}
+                    >
                       {highlighted(hitSummary(hit))}
                     </span>
                   </a>
@@ -314,11 +321,11 @@ export default function Search({ appId, searchKey, indexName }: SearchConfig) {
             {hits.length === 0 && (
               <p className="px-4 py-10 text-center text-sm text-mute">
                 {status === "error"
-                  ? "搜索暂时不可用，请稍后再试"
+                  ? "搜索暂不可用，请稍后重试"
                   : !trimmed
-                    ? "输入关键词，搜索全部节目"
+                    ? "输入关键词，探索全部节目"
                     : status === "done"
-                      ? `没有找到与「${trimmed}」相关的节目`
+                      ? `未找到「${trimmed}」相关节目`
                       : "搜索中…"}
               </p>
             )}
