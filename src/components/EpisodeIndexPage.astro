@@ -5,7 +5,7 @@ import SEOTags from "./seo/seo-tags.astro";
 import Pagination from "./Pagination.astro";
 import { POSTS_PAGE_SIZE } from "../constants";
 import {
-  formatEpisodeDate,
+  formatCompactDate,
   getEpisodes,
   postsPageCount,
   postsPagePath,
@@ -108,7 +108,7 @@ const description =
                       class="font-mono text-[13px] text-mute"
                       datetime={post.data.publicationDate.toISOString()}
                     >
-                      {formatEpisodeDate(post.data.publicationDate)}
+                      {formatCompactDate(post.data.publicationDate)}
                     </time>
                     {tag && (
                       <span

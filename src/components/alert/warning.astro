@@ -8,14 +8,11 @@ const { title, description } = Astro.props;
 ---
 
 <div
-  class="my-6 flex w-full items-start gap-3 rounded-xl border border-amber-500/30 bg-amber-500/5 px-4 py-3.5 text-amber-800 dark:text-amber-300"
+  class="mb-6 flex w-full items-center border-l-4 border-amber-600 p-2 text-amber-700 dark:border-amber-400 dark:text-amber-400"
 >
-  <span
-    aria-hidden="true"
-    class="mt-1.5 size-2 shrink-0 rounded-full bg-amber-500"
-  ></span>
-  <div class="min-w-0 leading-relaxed">
-    <p class="text-sm font-medium">{title}</p>
-    {description && <p class="mt-0.5 text-xs opacity-85">{description}</p>}
+  <span class="mr-4 text-3xl"> ⚠️</span>
+  <div>
+    <h4>{title}</h4>
+    {description && <p class="text-xs">{description}</p>}
   </div>
 </div>

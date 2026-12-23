@@ -225,7 +225,7 @@ function playOnBilibili(seconds: number) {
   url.searchParams.set("t", String(Math.floor(seconds)));
   url.searchParams.set("autoplay", "1");
   bilibili.src = url.href;
-  note("YouTube 不可用，已切换 Bilibili");
+  note("YouTube 连不上，已改用 Bilibili 播放");
   return true;
 }
 
@@ -239,7 +239,7 @@ async function seek(seconds: number) {
   const first = !player;
   if (first) {
     setStart(seconds);
-    note("连接 YouTube 中…");
+    note("正在连接 YouTube…");
   }
 
   try {

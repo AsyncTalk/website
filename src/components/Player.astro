@@ -4,16 +4,26 @@ interface Props {
   title: string;
   label?: string;
   external?: boolean;
+  compact?: boolean;
 }
 
-const { link, title, label = "立即收听", external = true } = Astro.props;
+const {
+  link,
+  title,
+  label = "立即播放",
+  external = true,
+  compact = false,
+} = Astro.props;
 ---
 
 <a
   href={link}
   target={external ? "_blank" : undefined}
   referrerpolicy={external ? "no-referrer" : undefined}
-  class="at-play flex w-fit max-w-full items-center gap-4 rounded-xl border border-primary bg-surface py-3.5 pl-5 pr-7 text-ink"
+  class:list={[
+    "at-play flex w-fit max-w-full items-center gap-4 rounded-xl border border-primary py-3.5 pl-5 pr-7 text-ink",
+    { "bg-surface": compact },
+  ]}
 >
   <svg
     xmlns="http://www.w3.org/2000/svg"
@@ -57,9 +67,17 @@ const { link, title, label = "立即收听", external = true } = Astro.props;
         style="animation-delay:-.6s"></rect>
     </g>
   </svg>
-  <span class="flex min-w-0 max-w-[min(22rem,calc(100vw-8.5rem))] flex-col leading-snug">
+  <span
+    class:list={[
+      "flex min-w-0 flex-col leading-snug",
+      { "max-w-[min(22rem,calc(100vw-8.5rem))]": compact },
+    ]}
+  >
     <span class="text-xs text-soft">{label}{external && " ↗"}</span>
-    <span class="truncate text-[17px] font-bold" data-tooltip={title}>
+    <span
+      class:list={["text-[17px] font-bold", { truncate: compact }]}
+      data-tooltip={compact ? title : undefined}
+    >
       {title}
     </span>
   </span>

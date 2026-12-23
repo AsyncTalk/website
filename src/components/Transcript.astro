@@ -13,7 +13,7 @@ const { paragraphs, srcUrl, playable = false } = Astro.props;
 ---
 
 <details
-  class="at-transcript w-full rounded-xl border border-line bg-surface px-4 py-4 sm:px-6 sm:py-5"
+  class="at-transcript w-full rounded-xl border border-line px-4 py-4 sm:px-6 sm:py-5"
 >
   <summary
     class="flex min-h-11 cursor-pointer select-none list-none items-baseline gap-3"
@@ -21,17 +21,17 @@ const { paragraphs, srcUrl, playable = false } = Astro.props;
     <span class="at-transcript-marker text-xs text-primary" aria-hidden="true"
       >▶</span
     >
-    <h2 class="font-display text-xl font-bold text-ink">文字稿</h2>
-    <span class="font-mono text-xs text-mute">{paragraphs.length} 段</span>
+    <h2 class="font-display text-2xl font-bold text-ink">本期文字稿</h2>
+    <span class="text-xs text-mute">（{paragraphs.length} 段）</span>
   </summary>
 
   <div class="at-transcript-body">
     <a
       href={srcUrl}
       download
-      class="mt-2 inline-flex min-h-10 items-center text-[13px] text-primary"
+      class="mt-2 inline-flex min-h-11 items-center text-[13px] text-primary"
     >
-      <span class="at-ul">下载字幕 (.srt) ↓</span>
+      <span class="at-ul">下载 .srt 字幕文件 ↓</span>
     </a>
 
     <div

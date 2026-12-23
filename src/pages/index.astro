@@ -19,7 +19,7 @@ import {
   xChannel,
 } from "../constants";
 import {
-  formatEpisodeDate,
+  formatCompactDate,
   getEpisodes,
   splitEpisodeTitle,
 } from "../lib/episodes";
@@ -146,6 +146,7 @@ const latestChannels = latest
               label="最新一期"
               title={`${latestTitle.code} ${latest.data.subtitle || latestTitle.name}`}
               external={false}
+              compact
             />
           )
         }
@@ -199,7 +200,7 @@ const latestChannels = latest
             >
               <span class="text-primary">{latestTitle.code}</span>
               <time datetime={latest.data.publicationDate.toISOString()}>
-                {formatEpisodeDate(latest.data.publicationDate)}
+                {formatCompactDate(latest.data.publicationDate)}
               </time>
               <span>{latest.data.author}</span>
             </p>
@@ -253,7 +254,7 @@ const latestChannels = latest
                   <span class="flex min-w-0 flex-col gap-2">
                     <span class="font-mono text-xs text-mute">
                       <span class="text-primary">{code}</span> ·{" "}
-                      {formatEpisodeDate(post.data.publicationDate)}
+                      {formatCompactDate(post.data.publicationDate)}
                     </span>
                     <span
                       class="line-clamp-3 font-display text-[19px] font-bold leading-normal text-ink"

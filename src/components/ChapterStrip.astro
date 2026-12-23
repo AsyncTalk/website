@@ -26,12 +26,8 @@ const segments = items.map((item, index) => ({
       <span class="font-mono text-xs text-primary" data-strip-time
         >{items[0].time}</span
       >
-      <span class="truncate" data-strip-title data-tooltip>{items[0].title}</span>
-      <span
-        class="truncate text-soft empty:hidden"
-        role="status"
-        data-strip-note
-        data-tooltip
+      <span class="truncate" data-strip-title>{items[0].title}</span>
+      <span class="truncate text-soft empty:hidden" role="status" data-strip-note
       ></span>
     </p>
     <p class="shrink-0 font-mono text-[13px] leading-[22px] text-mute">
