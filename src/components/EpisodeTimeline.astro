@@ -1,4 +1,5 @@
 ---
+import Icon from "./Icon.astro";
 import { chapterSeconds, type Chapter } from "../lib/episodes";
 
 interface Props {
@@ -17,7 +18,13 @@ const box =
   aria-label="Timeline"
   class="at-scrollbar min-w-0 flex-[1_1_280px] rounded-xl border border-line p-6 lg:sticky lg:top-22 lg:max-h-[calc(100vh-7rem)] lg:overflow-y-auto"
 >
-  <h2 class="mb-4 font-display text-2xl font-bold text-ink">⏰ Timeline</h2>
+  <h2
+    class="mb-4 flex items-center gap-[0.5em] font-display text-2xl font-bold text-ink"
+    data-icons
+  >
+    <Icon name="time" class="size-[1.1em]" />
+    Timeline
+  </h2>
   <div class="at-chapters relative -ml-1.5">
     <ol class="flex flex-col text-sm leading-relaxed text-body">
       {

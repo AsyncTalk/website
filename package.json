@@ -11,6 +11,7 @@
     "start": "astro dev",
     "build": "astro check && astro build && pnpm seo:check",
     "generate:thumbnail": "tsx scripts/generate-thumbnail.ts",
+    "generate:icons": "tsx scripts/generate-icons.ts",
     "preview": "astro preview",
     "astro": "astro",
     "seo:check": "node scripts/check-seo.mjs",

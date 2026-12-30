@@ -1,6 +1,5 @@
 ---
 import ChannelLogo from "./ChannelLogo.astro";
-import OutArrow from "./OutArrow.astro";
 import type { ChannelType } from "../constants";
 
 interface Props {
@@ -31,7 +30,6 @@ const { channels, delay = 0 } = Astro.props;
             <ChannelLogo type={channel.type} class="-ml-1.5 size-5 rounded-[5px]" />
           )}
           {channel.label}
-          <OutArrow />
         </a>
       </li>
     ))

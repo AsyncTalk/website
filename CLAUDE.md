@@ -16,6 +16,9 @@ pnpm preview      # Preview production build locally
 
 # Code Quality
 pnpm astro check  # Type-check Astro components
+
+# Assets
+pnpm generate:icons  # Redraw the favicons and app icons from the logo
 ```
 
 ## Architecture Overview
@@ -41,6 +44,7 @@ This is a content-driven static site using Astro's content collections system:
 7. **Search (Algolia)**: `src/lib/search.ts` turns each published episode into one Algolia record, served at build time as `/search-index.json`. `pnpm search:index` (`scripts/algolia-index.mjs`) uploads `dist/search-index.json`, replacing the whole index and its settings; `--dry-run` only validates. `.github/workflows/algolia-index.yml` runs the dry run on pull requests and the upload on pushes to `main` (repo variable `ALGOLIA_APP_ID`, secret `ALGOLIA_ADMIN_API_KEY`). The header search dialog (`src/components/Search.tsx`) only renders when `PUBLIC_ALGOLIA_APP_ID` and `PUBLIC_ALGOLIA_SEARCH_KEY` are set at build time. The default index name `asynctalk_posts` lives in both `src/lib/search.ts` and the script, so change both together.
 
 8. **Motion**: every keyframe, timing and hover movement is in `src/motion.css`; the scripts in `src/scripts/` (`motion.ts` on every page, `home.ts`, `episodes.ts`, `chapters.ts`) only set custom properties and data attributes.
+   - An icon or platform logo plays while the link, button or `<summary>` around it is hovered or focused. For icons in anything else (headings, the warning box), put `data-icons` on the element around them: they play on hover and once when first seen.
    - An element enters with `data-in="rise|pop|cover|wipe|rule"` and an optional `style="--d:120ms"` delay. It plays once, when it comes into view.
    - Movement goes inside `@media (prefers-reduced-motion: no-preference)`. Outside it, hover and focus change colour only. Nothing loops once a page has settled, and shownotes text never moves.
    - Covers travel between pages through cross-document view transitions (`src/components/PageTransitions.astro`): an episode page names its cover `at-cover`, and a cover elsewhere takes part when it has `data-cover-for="<episode path>"`.
@@ -53,7 +57,9 @@ This is a content-driven static site using Astro's content collections system:
 - **Episode Media**: Cover art and subtitles are declared in frontmatter, both optional. `cover` is a path relative to the MDX file (e.g. `../../assets/ep73/cover.png`), resolved by the schema's `image()` helper; it renders beside the title at its natural aspect ratio and feeds JSON-LD `image` plus the RSS `<itunes:image>`. `srt` is a path under `public/` (e.g. `/subtitles/ep73.srt`), parsed at build time into an on-page 文字稿 section, a download link, and JSON-LD `transcript` — a declared file that is missing fails the build.
 - **Episode Timeline**: Chapters live in frontmatter as `timeline: [{ time: "MM:SS", title }]`, not in the MDX body. `src/components/EpisodeTimeline.astro` renders them as a card beside the shownotes (below them on narrow screens). Reference links go in their own `### 🔗 参考链接` / `相关链接` section as a list.
 - **Episode Credit**: The BGM or similar attribution line goes in frontmatter as `credit: "BGM by …"`, not in the body. The page prints it last in the shownotes column, small and muted.
-- **Platform logos and host avatars**: Platform links (homepage 收听渠道 cards, header, episode channel pills) show the brand logo from `src/components/ChannelLogo.astro`, picked by a `type` (`ChannelType` in `src/constants.ts`) and sized with its `class` prop; raster icons taken from the platforms' own sites live in `src/assets/channels/`. Each homepage 主播 card shows `src/assets/avatars/<author id>.{jpg,png,webp}` when that file exists, otherwise the host's initial on their `color`.
+- **Platform logos and host avatars**: Platform links (homepage 收听渠道 cards, header, episode channel pills) show the brand logo from `src/components/ChannelLogo.astro`, picked by a `type` (`ChannelType` in `src/constants.ts`) and sized with its `class` prop. They are all vectors; `ink` gives the one-colour glyph the header uses. Each homepage 主播 card shows `src/assets/avatars/<author id>.{jpg,png,webp}` when that file exists, otherwise the host's initial on their `color`.
+- **Logo**: `src/lib/brand.ts` holds the mark and the brush wordmark as data. `Mark.astro`, `Wordmark.astro` and the share cards (`OpenGraph/OG.tsx`) draw from it; `pnpm generate:icons` draws the favicons and app icons in `public/` from it, so run that and commit the files after changing the logo. The outlines used more than once on a page are in `LogoDefs.astro`. `src/images/logo.png` is the original artwork, kept as the source and not used on the site.
+- **Icons**: use `<Icon name="…" />` (`src/components/Icon.astro`, drawings in `src/lib/icons.ts`) instead of emoji or arrow characters in the UI. Shownotes headings keep their emoji in the MDX (`### 📕 Shownotes`, `### 🔗 参考链接`); the page swaps it for an icon through the list at the end of `src/lib/icons.ts`.
 - **Build Process**: Always run `pnpm astro check` before building to catch TypeScript errors in Astro components.
 - **Episode Metadata**: Ensure all required frontmatter fields are properly filled when creating new episodes to maintain RSS feed compatibility.
 - **Chinese Language**: All content and UI copy should be in Chinese. Pay attention to proper font rendering and character encoding.

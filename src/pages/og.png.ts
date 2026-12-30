@@ -4,7 +4,7 @@ import { PNG } from "../components/OpenGraph/createImage";
 
 export const GET: APIRoute = async function get() {
   const png = await PNG(
-    OG({ title: "AsyncTalk｜和我们一起，将 Web 开发带向下一个高度" }),
+    OG({ title: "和我们一起，将 Web 开发带向下一个高度", label: "asynctalk.com" }),
   );
 
   return new Response(png as unknown as ReadableStream, {

@@ -11,6 +11,7 @@ Use pnpm, as pinned by `packageManager`. TypeScript stays on 6.x until `astro ch
 - `pnpm dev`: start the Astro dev server at `http://localhost:4321`.
 - `pnpm build`: run `astro check` and create the production build.
 - `pnpm preview`: serve the production build locally for final inspection.
+- `pnpm generate:icons`: redraw the favicons and app icons in `public/` from the logo.
 - `pnpm astro check`: type-check Astro, TypeScript, and content collection usage without building.
 
 There is no dedicated test script; `pnpm build` is the primary verification command.
@@ -20,6 +21,8 @@ There is no dedicated test script; `pnpm build` is the primary verification comm
 The project uses Astro with TypeScript strict mode, React islands, MDX, and Tailwind CSS utilities. Follow existing formatting: two-space indentation in Astro/TS files, double quotes in most Astro imports and config files, and semicolons where nearby code uses them. Keep component filenames descriptive: preserve established PascalCase names such as `Player.astro` and `OpenGraph/OG.tsx`, and use lowercase hyphenated names where that pattern exists, such as `seo-tags.astro`.
 
 Animation lives in `src/motion.css`, driven by the small scripts in `src/scripts/`. Reuse its classes and `data-in` attributes instead of adding per-component transitions, and keep movement inside `prefers-reduced-motion: no-preference`. See "Motion" in `CLAUDE.md`.
+
+Use `<Icon name="…" />` from `src/components/Icon.astro` instead of emoji or arrow characters in the UI. The logo is drawn from `src/lib/brand.ts`; run `pnpm generate:icons` after changing it. See "Logo" and "Icons" in `CLAUDE.md`.
 
 ## Content Guidelines
 

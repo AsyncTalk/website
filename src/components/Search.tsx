@@ -8,7 +8,10 @@ import {
   type ReactNode,
 } from "react";
 import type { LiteClient } from "algoliasearch/lite";
+import { busy, search } from "../lib/icons";
 import type { SearchConfig, SearchRecord } from "../lib/search";
+
+const icons = { busy, search };
 
 type HighlightField = { value: string; matchLevel?: string };
 
@@ -56,21 +59,15 @@ function hitSummary(hit: SearchHit) {
   return excerpt?.value ?? hit.excerpt;
 }
 
-function SearchIcon({ className }: { className?: string }) {
+// The React twin of Icon.astro.
+function Icon({ name, className }: { name: keyof typeof icons; className: string }) {
   return (
     <svg
       viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
       aria-hidden="true"
-      className={className}
-    >
-      <circle cx="11" cy="11" r="7" />
-      <path d="m20 20-3.5-3.5" />
-    </svg>
+      className={`at-icon at-icon-${name} ${className}`}
+      dangerouslySetInnerHTML={{ __html: icons[name] }}
+    />
   );
 }
 
@@ -212,6 +209,12 @@ export default function Search({ appId, searchKey, indexName }: SearchConfig) {
   }
 
   const trimmed = query.trim();
+  const searching = (
+    <span className="inline-flex items-center gap-2">
+      <Icon name="busy" className="size-4.5" />
+      搜索中
+    </span>
+  );
   const optionId = (index: number) => `${listId}-option-${index}`;
 
   return (
@@ -225,7 +228,7 @@ export default function Search({ appId, searchKey, indexName }: SearchConfig) {
         aria-haspopup="dialog"
         className="flex size-11 cursor-pointer items-center justify-center text-soft transition-colors duration-100 hover:text-ink"
       >
-        <SearchIcon className="h-5 w-5" />
+        <Icon name="search" className="size-5.5" />
       </button>
 
       <dialog
@@ -244,7 +247,7 @@ export default function Search({ appId, searchKey, indexName }: SearchConfig) {
       >
         <div className="flex max-h-[70vh] flex-col">
           <div className="flex items-center gap-3 border-b border-line px-4">
-            <SearchIcon className="h-5 w-5 shrink-0 text-mute" />
+            <Icon name="search" className="size-5 text-mute" />
             <input
               ref={inputRef}
               type="text"
@@ -326,7 +329,7 @@ export default function Search({ appId, searchKey, indexName }: SearchConfig) {
                     ? "输入关键词，探索全部节目"
                     : status === "done"
                       ? `未找到「${trimmed}」相关节目`
-                      : "搜索中…"}
+                      : searching}
               </p>
             )}
           </div>

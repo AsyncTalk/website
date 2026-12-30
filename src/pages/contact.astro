@@ -3,7 +3,7 @@ import PageLayout from "../layouts/Layout.astro";
 import SEOTags from "../components/seo/seo-tags.astro";
 import ChannelLogo from "../components/ChannelLogo.astro";
 import HostGrid from "../components/HostGrid.astro";
-import OutArrow from "../components/OutArrow.astro";
+import Icon from "../components/Icon.astro";
 import { channelColors, socialLinks, xChannel } from "../constants";
 
 const title = "联系我们｜AsyncTalk";
@@ -55,7 +55,7 @@ const contactSocials = [...socialLinks, xChannel];
               节目反馈、商务合作与隐私咨询均直达此邮箱
             </span>
           </span>
-          <span class="shrink-0 text-primary"><OutArrow /></span>
+          <span class="shrink-0 text-primary"><Icon name="out" class="size-4.5" /></span>
         </a>
       </section>
 
@@ -76,7 +76,7 @@ const contactSocials = [...socialLinks, xChannel];
                 >
                   <ChannelLogo type={link.type} class="size-8 rounded-md" />
                   <span class="min-w-0 flex-1 truncate">{link.label}</span>
-                  <span class="text-primary"><OutArrow /></span>
+                  <span class="text-primary"><Icon name="out" class="size-4.5" /></span>
                 </a>
               </li>
             ))
@@ -93,14 +93,14 @@ const contactSocials = [...socialLinks, xChannel];
             class="text-primary"
             target="_blank"
             rel="noopener noreferrer"
-            ><span class="at-ul">AsyncTalk/website</span> ↗</a
+            ><span class="at-ul">AsyncTalk/website</span><Icon name="out" class="ml-0.5 size-[1.15em]" /></a
           >，遇到问题或有改进想法，欢迎直接提交
           <a
             href="https://github.com/AsyncTalk/website/issues"
             class="text-primary"
             target="_blank"
             rel="noopener noreferrer"
-            ><span class="at-ul">Issue</span> ↗</a
+            ><span class="at-ul">Issue</span><Icon name="out" class="ml-0.5 size-[1.15em]" /></a
           >。
         </p>
       </section>

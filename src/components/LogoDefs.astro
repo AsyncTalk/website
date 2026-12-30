@@ -1,0 +1,27 @@
+---
+// Shapes that several logos on a page share, printed once by layout.astro: the
+// brush letters of the wordmark and the gradients of two platform logos.
+import { letters } from "../lib/brand";
+---
+
+<svg width="0" height="0" class="absolute" aria-hidden="true">
+  <defs>
+    {
+      letters.map(({ name, path }) => (
+        <path id={`at-letter-${name}`} fill-rule="evenodd" d={path} />
+      ))
+    }
+    <linearGradient id="at-xiaoyuzhou-planet" x1="0" y1="0" x2="0" y2="1">
+      <stop offset=".12" stop-color="#22b1e2"></stop>
+      <stop offset="1" stop-color="#97c7cb"></stop>
+    </linearGradient>
+    <radialGradient id="at-xiaoyuzhou-shade">
+      <stop offset=".68" stop-opacity=".26"></stop>
+      <stop offset="1" stop-opacity="0"></stop>
+    </radialGradient>
+    <linearGradient id="at-apple-podcasts" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#e567ff"></stop>
+      <stop offset="1" stop-color="#9428ca"></stop>
+    </linearGradient>
+  </defs>
+</svg>

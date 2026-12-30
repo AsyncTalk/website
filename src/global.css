@@ -28,6 +28,14 @@
   --at-primary-color: #0f766e;
   --at-primary-color-light: rgb(15 118 110 / 0.14);
   --at-title-from: #475569;
+  /* The wordmark's letters, deeper here than the brand colours in src/lib/brand.ts
+     so that they read on the light page. */
+  --at-letter-green: #00d45a;
+  --at-letter-purple: #c765ee;
+  --at-letter-yellow: #f5b921;
+  --at-letter-blue: #22b8ee;
+  --at-letter-orange: #ff8420;
+  --at-letter-text: #121212;
   --at-cover-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.18),
     0 4px 6px -4px rgb(0 0 0 / 0.12);
 }
@@ -51,6 +59,12 @@
     --at-primary-color: oklch(71.33% 0.112 194.94);
     --at-primary-color-light: oklch(71.33% 0.112 194.94 / 31.65%);
     --at-title-from: oklch(65.82% 0.04 263.51 / 92.94%);
+    --at-letter-green: #00ff6a;
+    --at-letter-purple: #db7cff;
+    --at-letter-yellow: #ffd248;
+    --at-letter-blue: #44d1ff;
+    --at-letter-orange: #ff8f2d;
+    --at-letter-text: #ffffff;
     --at-cover-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.4),
       0 4px 6px -4px rgb(0 0 0 / 0.4);
   }

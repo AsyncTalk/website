@@ -1,6 +1,6 @@
-// Shared motion for every page: entrances below the fold, and the pointer
-// position that cards, covers and the Listen button light up or tilt from.
-// The looks and timings are in src/motion.css.
+// Shared motion for every page: entrances below the fold, icons and brush letters
+// that play once, and the pointer position that cards, covers and the Listen button
+// light up or tilt from. The looks and timings are in src/motion.css.
 const calm = matchMedia("(prefers-reduced-motion: reduce)");
 
 // Entrances already play on load in CSS. Hold the ones below the fold until they
@@ -22,6 +22,52 @@ if (!calm.matches && document.documentElement.dataset.arrival !== "back") {
     }
   }
 }
+
+/** Sets `name` on the element until the animations this starts have ended. */
+function playOnce(element: HTMLElement | SVGElement, name: string) {
+  element.setAttribute(name, "");
+  const playing = element.getAnimations({ subtree: true });
+  void Promise.allSettled(playing.map((animation) => animation.finished)).then(
+    () => element.removeAttribute(name),
+  );
+}
+
+// Icons in headings have no link or button to play for: they play when first seen.
+if (!calm.matches && document.documentElement.dataset.arrival !== "back") {
+  const observer = new IntersectionObserver((entries) => {
+    for (const { isIntersecting, target } of entries) {
+      if (isIntersecting) {
+        observer.unobserve(target);
+        setTimeout(() => playOnce(target as HTMLElement, "data-play"), 250);
+      }
+    }
+  });
+  for (const element of document.querySelectorAll("[data-icons]")) {
+    observer.observe(element);
+  }
+}
+
+// A letter of the wordmark is painted again when the pointer reaches it, and always
+// finishes. The home page listens for `at:paint` to send a ripple from it.
+document.addEventListener(
+  "pointerover",
+  (event) => {
+    const letter = (event.target as Element).closest<SVGGElement>(".at-letter");
+    if (
+      !letter ||
+      calm.matches ||
+      event.pointerType === "touch" ||
+      letter.contains(event.relatedTarget as Node | null) ||
+      letter.hasAttribute("data-paint") ||
+      letter.closest("[data-opening]")
+    ) {
+      return;
+    }
+    playOnce(letter, "data-paint");
+    letter.dispatchEvent(new CustomEvent("at:paint", { bubbles: true }));
+  },
+  { passive: true },
+);
 
 let tilted: HTMLElement | null = null;
 

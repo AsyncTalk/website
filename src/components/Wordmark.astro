@@ -1,57 +1,72 @@
 ---
-import titleDark from "../images/title.png";
-import titleLight from "../images/title-light.png";
+// "AsyncTalk" in brush letters. The outlines are in LogoDefs.astro. With `paint`,
+// each letter can be painted again along the strokes of the brush: a wide pen
+// moves inside a mask and uncovers it. src/scripts/motion.ts starts that under the
+// pointer, and `opening` plays it once for the whole word on the first page of a
+// visit, "Async" out of order and "Talk" then in order (src/motion.css).
+import { letters, letterScale, wordmarkBox } from "../lib/brand";
 
-// Where each letter sits in the 1035px wide artwork (left and right edge), when it
-// lands in ms, and the angle it comes in at. "Async" lands out of order, "Talk"
-// then in order. src/scripts/home.ts reads `data-at` and `data-x` to send a ripple
-// through the code artwork as each one lands.
-const width = 1035;
-const letters = [
-  { left: -6, right: 138, at: 300, angle: -13 }, // A
-  { left: 138, right: 247, at: 640, angle: 10 }, // s
-  { left: 247, right: 360, at: 160, angle: 12 }, // y
-  { left: 360, right: 471, at: 0, angle: -10 }, // n
-  { left: 471, right: 600, at: 480, angle: 14 }, // c
-  { left: 600, right: 763, at: 800, angle: -8 }, // T
-  { left: 763, right: 870, at: 880, angle: 8 }, // a
-  { left: 870, right: 938, at: 960, angle: -8 }, // l
-  { left: 938, right: 1041, at: 1040, angle: 10 }, // k
-].map(({ left, right, at, angle }) => {
-  const percent = (px: number) => `${((px / width) * 100).toFixed(2)}%`;
-  return {
-    at,
-    x: ((left + right) / 2 / width).toFixed(4),
-    style: `--l:${percent(left)};--r:${percent(width - right)};--o:${percent((left + right) / 2)};--at:${at}ms;--deg:${angle}deg`,
-  };
-});
+interface Props {
+  // Accessible name; without one the wordmark is decoration.
+  label?: string;
+  paint?: boolean;
+  opening?: boolean;
+  class?: string;
+}
+
+const {
+  label,
+  opening = false,
+  paint = opening,
+  class: className,
+} = Astro.props;
+const { x: left, y: top, width, height } = wordmarkBox;
+// The home page and the footer each have one, so the masks need their own ids.
+const id = opening ? "at-opening" : "at-paint";
 ---
 
-<div
-  class="at-word"
-  data-word
-  style={`--word-dark:url(${titleDark.src});--word-light:url(${titleLight.src})`}
+<svg
+  class:list={["at-wordmark block h-auto", className]}
+  viewBox={`${left} ${top} ${width} ${height}`}
+  role={label ? "img" : undefined}
+  aria-label={label}
+  aria-hidden={label ? undefined : "true"}
+  data-opening={opening ? "" : undefined}
 >
-  <picture>
-    <source srcset={titleDark.src} media="(prefers-color-scheme: dark)" />
-    <img
-      draggable={false}
-      class="h-auto w-full"
-      src={titleLight.src}
-      alt="AsyncTalk"
-      width={1035}
-      height={236}
-      fetchpriority="high"
-    />
-  </picture>
   {
-    letters.map((letter) => (
-      <span
-        aria-hidden="true"
-        data-at={letter.at}
-        data-x={letter.x}
-        style={letter.style}
-      />
-    ))
+    letters.map((letter) => {
+      const shape = (
+        <use href={`#at-letter-${letter.name}`} transform={`scale(${letterScale})`} />
+      );
+      const fill = `fill:var(--at-letter-${letter.colour ?? "text"})`;
+      if (!paint) return <g style={fill}>{shape}</g>;
+
+      // Room for the round ends of the pen.
+      const area = { x: letter.x - 12, y: 0, width: letter.width + 24, height: 270 };
+      return (
+        <g
+          class="at-letter"
+          data-at={letter.at}
+          data-x={((letter.x + letter.width / 2 - left) / width).toFixed(4)}
+          style={`${fill};--at:${letter.at}ms;--strokes:${letter.strokes.length}`}
+        >
+          <mask id={`${id}-${letter.name}`} maskUnits="userSpaceOnUse" {...area}>
+            {letter.strokes.map((d, i) => (
+              <path
+                class="at-pen"
+                style={`--i:${i}`}
+                d={d}
+                pathLength="1"
+                stroke-width={letter.brush}
+              />
+            ))}
+            <rect class="at-painted" {...area} fill="#fff" />
+          </mask>
+          <rect x={letter.x} width={letter.width} height="262" fill="transparent" />
+          <g class="at-letter-ghost">{shape}</g>
+          <g mask={`url(#${id}-${letter.name})`}>{shape}</g>
+        </g>
+      );
+    })
   }
-</div>
+</svg>

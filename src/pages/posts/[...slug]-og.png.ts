@@ -2,6 +2,7 @@ import OG from "../../components/OpenGraph/OG";
 import { PNG } from "../../components/OpenGraph/createImage";
 import type { APIRoute, InferGetStaticPropsType } from "astro";
 import { getCollection } from "astro:content";
+import { splitEpisodeTitle } from "../../lib/episodes";
 // import fs from "fs/promises";
 
 export async function getStaticPaths() {
@@ -11,21 +12,15 @@ export async function getStaticPaths() {
   );
   // const blogData = await getBlogFrontmatterCollection();
   return blog.map((post) => {
-    const title = post.data.title
-
-    const matched = title.match(/(E|S)P(\d+) /)
-
-    const ep = matched ? matched[1] === 'E' ? Number(matched[2]) : undefined : undefined
-    const sp = matched ? matched[1] === 'S' ? Number(matched[2]) : undefined : undefined
+    const { code, name } = splitEpisodeTitle(post);
 
     return {
       params: {
         slug: post.id.replace(/^\/?posts\//, ''),
       },
       props: {
-        title: post.data.title,
-        ep,
-        sp
+        title: name,
+        label: code,
       },
     };
   });
@@ -34,12 +29,7 @@ export async function getStaticPaths() {
 type Props = InferGetStaticPropsType<typeof getStaticPaths>;
 
 export const GET: APIRoute = async function get({ props }) {
-  const { title, ep, sp } = props as Props;
-  const png = await PNG(OG({
-    title,
-    ep,
-    sp
-  }));
+  const png = await PNG(OG(props as Props));
   return new Response(png as unknown as ReadableStream, {
     headers: {
       "Content-Type": "image/png",

@@ -1,6 +1,6 @@
 ---
 import { Image } from "astro:assets";
-import OutArrow from "./OutArrow.astro";
+import Icon from "./Icon.astro";
 import { authors } from "../constants";
 
 interface Props {
@@ -75,7 +75,7 @@ const cardPadding = cols === 4 ? "px-5 py-4" : "px-4 py-3";
           </span>
           {host.link && (
             <span class="shrink-0 text-primary">
-              <OutArrow />
+              <Icon name="out" class="size-4.5" />
             </span>
           )}
         </>

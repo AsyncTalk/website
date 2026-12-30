@@ -9,7 +9,7 @@ import SectionHeading from "../components/SectionHeading.astro";
 import EpisodeChannels from "../components/EpisodeChannels.astro";
 import ChannelLogo from "../components/ChannelLogo.astro";
 import HostGrid from "../components/HostGrid.astro";
-import OutArrow from "../components/OutArrow.astro";
+import Icon from "../components/Icon.astro";
 import Tags from "../components/tags/tags.astro";
 import {
   channelColors,
@@ -119,7 +119,7 @@ const latestChannels = latest
     <div
       class="mx-auto flex max-w-6xl flex-col gap-7 px-4 pb-16 pt-12 sm:px-6 sm:pb-24 sm:pt-[88px]"
     >
-      <Wordmark />
+      <Wordmark label="AsyncTalk" opening class="w-full max-w-[500px]" />
       <h1
         class="font-display text-[26px] leading-snug text-ink sm:text-[34px]"
         data-in="wipe"
@@ -155,7 +155,7 @@ const latestChannels = latest
           class="flex min-h-11 items-center gap-1.5 text-[15px] text-primary"
         >
           <span class="at-ul">全部 {episodes.length} 期</span>
-          <span class="at-arrow">→</span>
+          <Icon name="next" class="size-[1.3em]" />
         </a>
       </div>
     </div>
@@ -170,7 +170,7 @@ const latestChannels = latest
             class="flex min-h-11 items-center gap-1.5 text-sm text-primary"
           >
             <span class="at-ul">全部节目</span>
-            <span class="at-arrow">→</span>
+            <Icon name="next" class="size-[1.3em]" />
           </a>
         </SectionHeading>
 
@@ -293,7 +293,7 @@ const latestChannels = latest
                   <span class="text-xs text-mute">{channel.kind}</span>
                 </span>
                 <span class="text-primary">
-                  <OutArrow />
+                  <Icon name="out" class="size-4.5" />
                 </span>
               </a>
             </li>
