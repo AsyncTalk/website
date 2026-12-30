@@ -1,4 +1,6 @@
 ---
+import Icon from "./Icon.astro";
+
 interface Props {
   src: string
   title?: string
@@ -19,8 +21,9 @@ const { src, title } = Astro.props
     href={src}
     target="_blank"
     referrerpolicy="no-referrer"
-    class="mt-2 inline-flex min-h-11 items-center text-[13px] text-primary hover:underline"
+    class="mt-2 inline-flex min-h-11 items-center gap-1 text-[13px] text-primary"
   >
-    在新标签页打开幻灯片 ↗
+    <span class="at-ul">在新标签页打开幻灯片</span>
+    <Icon name="out" class="size-[1.3em]" />
   </a>
 </div>

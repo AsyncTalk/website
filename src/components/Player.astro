@@ -1,4 +1,6 @@
 ---
+import Icon from "./Icon.astro";
+
 interface Props {
   link: string;
   title: string;
@@ -25,55 +27,14 @@ const {
     { "bg-surface": compact },
   ]}
 >
-  <svg
-    xmlns="http://www.w3.org/2000/svg"
-    fill="none"
-    viewBox="0 0 24 24"
-    stroke-width="1.5"
-    stroke="currentColor"
-    class="size-9 shrink-0 text-primary"
-    aria-hidden="true"
-  >
-    <circle class="at-play-rim" cx="12" cy="12" r="9"></circle>
-    <circle class="at-play-ring" cx="12" cy="12" r="9"></circle>
-    <path
-      class="at-play-triangle"
-      stroke-linecap="round"
-      stroke-linejoin="round"
-      d="M15.91 11.672a.375.375 0 0 1 0 .656l-5.603 3.113a.375.375 0 0 1-.557-.328V8.887c0-.286.307-.466.557-.327l5.603 3.112Z"
-    ></path>
-    <g class="at-play-bars" fill="currentColor" stroke="none">
-      <rect x="7.6" y="9" width="1.6" height="6" rx=".8"></rect>
-      <rect
-        x="10"
-        y="7.6"
-        width="1.6"
-        height="8.8"
-        rx=".8"
-        style="animation-delay:-.45s"></rect>
-      <rect
-        x="12.4"
-        y="8.4"
-        width="1.6"
-        height="7.2"
-        rx=".8"
-        style="animation-delay:-.2s"></rect>
-      <rect
-        x="14.8"
-        y="9.4"
-        width="1.6"
-        height="5.2"
-        rx=".8"
-        style="animation-delay:-.6s"></rect>
-    </g>
-  </svg>
+  <Icon name="play" class="size-9 text-primary" />
   <span
     class:list={[
       "flex min-w-0 flex-col leading-snug",
       { "max-w-[min(22rem,calc(100vw-8.5rem))]": compact },
     ]}
   >
-    <span class="text-xs text-soft">{label}{external && " ↗"}</span>
+    <span class="text-xs text-soft">{label}</span>
     <span
       class:list={["text-[17px] font-bold", { truncate: compact }]}
       data-tooltip={compact ? title : undefined}

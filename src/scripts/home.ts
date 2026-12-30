@@ -60,7 +60,7 @@ const HELLO = { x: 70, y: 92, width: 410, height: 68, letters: 11 };
 
 type Ripple = { x: number; y: number; at: number; strength: number };
 
-function startField(field: HTMLElement, hero: HTMLElement, word: HTMLElement | null) {
+function startField(field: HTMLElement, hero: HTMLElement, word: SVGSVGElement | null) {
   const [soft, sharp] = field.querySelectorAll("canvas");
   const a = soft?.getContext("2d");
   const b = sharp?.getContext("2d");
@@ -230,7 +230,7 @@ function startField(field: HTMLElement, hero: HTMLElement, word: HTMLElement | n
     if (busy) redraw();
   }
 
-  function rippleFrom(letter: HTMLElement, strength: number, at: number) {
+  function rippleFrom(letter: SVGElement, strength: number, at: number) {
     const from = word!.getBoundingClientRect();
     const box = field.getBoundingClientRect();
     ripples.push({
@@ -242,39 +242,23 @@ function startField(field: HTMLElement, hero: HTMLElement, word: HTMLElement | n
     redraw();
   }
 
-  const letters = word
-    ? [...word.querySelectorAll<HTMLElement>("[data-at]")]
-    : [];
-
   // The wordmark's opening is plain CSS and may have started before this script.
   // Join it at the right moment instead of starting a second clock.
+  const strokes = word?.getAnimations({ subtree: true }) ?? [];
   if (!calm.matches && !document.documentElement.dataset.arrival) {
-    const landing = letters[0]?.getAnimations()[0];
-    const now = performance.now();
-    opening = now - Number(landing?.currentTime ?? 0);
-    if (landing) {
-      for (const letter of letters) {
+    opening = performance.now() - Number(strokes[0]?.currentTime ?? 0);
+    if (word && strokes.length > 0) {
+      for (const letter of word.querySelectorAll<SVGElement>("[data-at]")) {
         rippleFrom(letter, 0.95, opening + 450 + Number(letter.dataset.at));
       }
     }
   }
-
-  letters.forEach((letter, index) => {
-    letter.addEventListener("pointerenter", (event) => {
-      const busy = letter.getAnimations().length > 0;
-      if (calm.matches || event.pointerType === "touch" || busy) return;
-      const side = index % 2 ? 1 : -1;
-      letter.animate(
-        [
-          { transform: "none" },
-          { transform: `translateY(-9%) rotate(${4 * side}deg)`, offset: 0.35 },
-          { transform: `translateY(1%) rotate(${-side}deg)`, offset: 0.75 },
-          { transform: "none" },
-        ],
-        { duration: 520, easing: "ease-out" },
-      );
-      rippleFrom(letter, 0.7, performance.now() + 60);
-    });
+  // From here on a letter is painted again under the pointer (src/scripts/motion.ts).
+  void Promise.allSettled(strokes.map((stroke) => stroke.finished)).then(() =>
+    word?.removeAttribute("data-opening"),
+  );
+  word?.addEventListener("at:paint", (event) => {
+    rippleFrom(event.target as SVGElement, 0.7, performance.now() + 60);
   });
 
   hero.addEventListener("pointermove", (event) => {
@@ -331,9 +315,21 @@ function startHosts(row: HTMLElement) {
   }).observe(row);
 }
 
+// The header shows the wordmark only once the big one has scrolled under it.
+function startHandOff(word: SVGSVGElement, brand: HTMLElement) {
+  new IntersectionObserver(
+    ([entry]) => brand.toggleAttribute("data-quiet", entry.isIntersecting),
+    { rootMargin: "-60px 0px 0px" },
+  ).observe(word);
+}
+
 const field = document.querySelector<HTMLElement>("[data-field]");
 const hero = field?.closest<HTMLElement>("section");
-if (field && hero) startField(field, hero, hero.querySelector("[data-word]"));
+const word = hero?.querySelector<SVGSVGElement>(".at-wordmark") ?? null;
+if (field && hero) startField(field, hero, word);
+
+const brand = document.querySelector<HTMLElement>(".at-brand");
+if (word && brand) startHandOff(word, brand);
 
 const hosts = document.querySelector<HTMLElement>("[data-hosts]");
 if (hosts) startHosts(hosts);

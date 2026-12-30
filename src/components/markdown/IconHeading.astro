@@ -1,0 +1,26 @@
+---
+// Shownotes headings start with an emoji in the MDX ("### 📕 Shownotes"). The page
+// shows one of the site's icons in its place; the list is in src/lib/icons.ts.
+// Any other emoji stays as it is.
+import Icon from "../Icon.astro";
+import { splitHeadingIcon } from "../../lib/icons";
+
+interface Props {
+  as: "h2" | "h3";
+  class: string;
+}
+
+const { as: Tag, class: className } = Astro.props;
+const { icon, html } = splitHeadingIcon(await Astro.slots.render("default"));
+---
+
+{
+  icon ? (
+    <Tag class:list={[className, "flex items-center gap-[0.5em]"]} data-icons>
+      <Icon name={icon} class="size-[1.1em]" />
+      <span set:html={html} />
+    </Tag>
+  ) : (
+    <Tag class={className} set:html={html} />
+  )
+}

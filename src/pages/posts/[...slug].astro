@@ -15,6 +15,7 @@ import Heading6 from "../../components/markdown/Heading6.astro";
 import Hr from "../../components/markdown/Hr.astro";
 import A from "../../components/markdown/A.astro";
 import P from "../../components/markdown/P.astro";
+import Icon from "../../components/Icon.astro";
 import type { InferGetStaticPropsType } from "astro";
 import Player from "../../components/Player.astro";
 import AdSense from "../../components/AdSense.astro";
@@ -170,7 +171,7 @@ const transcriptText = transcript.map((paragraph) => paragraph.text).join("\n");
         href="/posts/"
         class="flex min-h-11 items-center gap-1.5 text-soft"
       >
-        <span class="at-arrow at-arrow-back">←</span>
+        <Icon name="prev" class="size-[1.35em]" />
         <span class="at-ul">全部节目</span>
       </a>
       <span aria-hidden="true">/</span>
@@ -314,8 +315,9 @@ const transcriptText = transcript.map((paragraph) => paragraph.text).join("\n");
           if (!neighbour) {
             return (
               <a href="/posts/" class:list={box}>
-                <span class="font-mono text-xs text-mute">
-                  全部节目 <span class="at-arrow">→</span>
+                <span class="flex items-center gap-1.5 font-mono text-xs text-mute">
+                  全部节目
+                  <Icon name="next" class="size-[1.35em]" />
                 </span>
                 <span class="font-display text-[19px] font-bold leading-normal text-ink">
                   浏览全部节目
@@ -330,10 +332,12 @@ const transcriptText = transcript.map((paragraph) => paragraph.text).join("\n");
               href={episodePath(neighbour.id)}
               class:list={[box, { "min-h-[98px]": neighbourCover }]}
             >
-              <span class="font-mono text-xs text-mute">
-                {back && <span class="at-arrow at-arrow-back">←</span>} {label} ·{" "}
-                <span class="text-primary">{code}</span>{" "}
-                {!back && <span class="at-arrow">→</span>}
+              <span class="flex items-center gap-1.5 font-mono text-xs text-mute">
+                {back && <Icon name="prev" class="size-[1.35em]" />}
+                <span>
+                  {label} · <span class="text-primary">{code}</span>
+                </span>
+                {!back && <Icon name="next" class="size-[1.35em]" />}
               </span>
               <span
                 class:list={[

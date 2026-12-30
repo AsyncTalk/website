@@ -1,0 +1,22 @@
+---
+// One of the site's icons. It plays its movement while the link, button or
+// summary around it is hovered or focused. In anything else, put `data-icons` on
+// the element around it: the icon then plays on hover, and once when it first
+// scrolls into view (src/scripts/motion.ts).
+import { iconShapes, type IconName } from "../lib/icons";
+
+interface Props {
+  name: IconName;
+  // Size, and position beside the text.
+  class?: string;
+}
+
+const { name, class: className = "size-[1.15em]" } = Astro.props;
+---
+
+<svg
+  class:list={["at-icon", `at-icon-${name}`, className]}
+  viewBox="0 0 24 24"
+  aria-hidden="true"
+  set:html={iconShapes[name]}
+/>

@@ -183,60 +183,152 @@
   opacity: 0;
 }
 
-/* ---- Home: wordmark ---- */
-.at-word {
-  --word: var(--word-light);
-  position: relative;
-  width: 100%;
-  max-width: 500px;
-  aspect-ratio: 1035 / 236;
-  user-select: none;
+/* ---- Logo: under the pointer the mark's lines of code become sound levels ---- */
+.at-mark-line {
+  transform: translate(var(--x), var(--y)) rotate(0deg);
 }
 
-@media (prefers-color-scheme: dark) {
-  .at-word {
-    --word: var(--word-dark);
-  }
+/* Each line is 46 units of path, showing `--length` of it from the middle. */
+.at-mark-line path {
+  stroke-dasharray: calc(var(--length) * 1px) 100px;
+  stroke-dashoffset: calc((46 - var(--length)) * -0.5px);
 }
 
-.at-word span {
-  display: none;
+.at-mark-cursor {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  /* The whole image stays for its alt text; the letters are painted over it. */
-  .at-word img {
-    opacity: 0;
+  .at-mark-line {
+    transition: transform 0.55s var(--at-settle) calc(var(--order) * 45ms);
   }
 
-  .at-word span {
-    display: block;
-    position: absolute;
-    inset: 0;
-    background: var(--word) center / 100% 100% no-repeat;
-    clip-path: inset(-8% var(--r) -8% var(--l));
-    transform-origin: var(--o) 70%;
-    animation: at-letter 0.64s calc(120ms + var(--at)) backwards;
+  .at-mark-line path {
+    transition:
+      stroke-dasharray 0.55s var(--at-settle) calc(var(--order) * 45ms),
+      stroke-dashoffset 0.55s var(--at-settle) calc(var(--order) * 45ms),
+      stroke-width 0.4s var(--at-settle) calc(var(--order) * 45ms);
   }
 
-  /* Only the first page of a visit plays the opening. */
-  [data-arrival] .at-word span,
-  [data-arrival] .at-hero [data-in] {
-    animation: none;
+  .at-mark-cursor {
+    transition: transform 0.3s var(--at-settle) 0.3s;
+  }
+
+  a:is(:hover, :focus-visible) {
+    & .at-mark-line {
+      transform: translate(var(--level-x), 32px) rotate(90deg);
+    }
+
+    & .at-mark-line path {
+      stroke-width: 7;
+      stroke-dasharray: calc(var(--level) * 1px) 100px;
+      stroke-dashoffset: calc((46 - var(--level)) * -0.5px);
+      animation: at-mark-level 0.74s ease-in-out
+        calc(0.72s + var(--order) * 90ms) infinite;
+    }
+
+    & .at-mark-cursor {
+      transform: scale(0);
+      transition-delay: 0s;
+    }
   }
 }
 
-@keyframes at-letter {
-  from {
-    opacity: 0;
-    transform: translateY(42%) rotate(var(--deg)) scale(0.9);
-    animation-timing-function: cubic-bezier(0.3, 0.6, 0.6, 1);
+@keyframes at-mark-level {
+  50% {
+    stroke-dasharray: calc(var(--level) * 0.36px) 100px;
+    stroke-dashoffset: calc((46 - var(--level) * 0.36) * -0.5px);
+  }
+}
+
+/* The header shows only the mark while the big wordmark of the home page is on
+   screen (`data-quiet`, src/scripts/home.ts), then the wordmark slides in. */
+.at-brand[data-quiet] .at-wordmark {
+  margin-right: -7.2rem;
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .at-brand .at-wordmark {
+    transition:
+      margin-right 0.5s var(--at-settle),
+      opacity 0.35s 0.12s;
   }
 
-  28% {
-    opacity: 1;
-    transform: translateY(-5%) rotate(calc(var(--deg) / -6));
-    animation-timing-function: cubic-bezier(0.3, 0.1, 0.2, 1);
+  .at-brand[data-quiet] .at-wordmark {
+    transition:
+      margin-right 0.5s var(--at-settle),
+      opacity 0.15s;
+  }
+}
+
+/* ---- Wordmark: a brush paints the letters ----
+ * A pen moves along the strokes of a letter inside its mask; at the end the mask
+ * opens fully, for the rough edges the pen has missed. */
+.at-pen {
+  fill: none;
+  stroke: #fff;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1 2;
+}
+
+.at-letter-ghost {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Only the first page of a visit plays the opening. */
+  :root:not([data-arrival]) .at-wordmark[data-opening] {
+    & .at-pen {
+      animation: at-pen calc(0.5s / var(--strokes)) linear
+        calc(120ms + var(--at) + var(--i) * 0.5s / var(--strokes)) backwards;
+    }
+
+    & .at-painted {
+      animation: at-painted 0.66s linear calc(120ms + var(--at)) backwards;
+    }
+  }
+
+  [data-arrival] .at-hero [data-in] {
+    animation: none;
+  }
+
+  /* The letter under the pointer, over a faint copy of itself. */
+  .at-letter[data-paint] {
+    & .at-pen {
+      animation: at-pen calc(0.62s / var(--strokes)) linear
+        calc(var(--i) * 0.62s / var(--strokes)) backwards;
+    }
+
+    & .at-painted {
+      animation: at-painted 0.78s linear;
+    }
+
+    & .at-letter-ghost {
+      animation: at-ghost 0.78s linear;
+    }
+  }
+}
+
+@keyframes at-pen {
+  from {
+    stroke-dashoffset: 1.25;
+  }
+}
+
+@keyframes at-painted {
+  0%,
+  82% {
+    opacity: 0;
+  }
+}
+
+@keyframes at-ghost {
+  0%,
+  70% {
+    opacity: 0.16;
   }
 }
 
@@ -286,19 +378,6 @@
   overflow: hidden;
 }
 
-.at-play :is(.at-play-ring, .at-play-bars) {
-  opacity: 0;
-}
-
-.at-play :is(.at-play-triangle, .at-play-bars) {
-  transform-origin: 12px 12px;
-}
-
-.at-play-bars rect {
-  transform-box: fill-box;
-  transform-origin: 50% 50%;
-}
-
 @media (prefers-reduced-motion: reduce) {
   .at-play {
     transition: background-color 0.15s;
@@ -331,47 +410,6 @@
   .at-play:is(:hover, :focus-visible)::before {
     clip-path: circle(140% at var(--mx, 40px) var(--my, 50%));
   }
-
-  .at-play :is(.at-play-triangle, .at-play-bars) {
-    transition:
-      opacity 0.15s,
-      transform 0.35s var(--at-settle);
-  }
-
-  .at-play-bars {
-    transform: scale(0.6);
-  }
-
-  .at-play:is(:hover, :focus-visible) .at-play-triangle {
-    opacity: 0;
-    transform: scale(0.6);
-  }
-
-  .at-play:is(:hover, :focus-visible) .at-play-bars {
-    opacity: 1;
-    transform: none;
-  }
-
-  .at-play:is(:hover, :focus-visible) .at-play-bars rect {
-    animation: at-level 0.7s ease-in-out infinite alternate;
-  }
-
-  .at-play .at-play-rim {
-    opacity: 0.45;
-  }
-
-  .at-play .at-play-ring {
-    opacity: 1;
-    stroke-dasharray: 57;
-    stroke-dashoffset: 57;
-    transform: rotate(-90deg);
-    transform-origin: 12px 12px;
-    transition: stroke-dashoffset 0.9s var(--at-settle);
-  }
-
-  .at-play:is(:hover, :focus-visible) .at-play-ring {
-    stroke-dashoffset: 0;
-  }
 }
 
 @keyframes at-level {
@@ -380,7 +418,7 @@
   }
 }
 
-/* ---- Links: underline draws in, arrows move the way they point ---- */
+/* ---- Links: the underline draws in ---- */
 .at-ul {
   background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px
     no-repeat;
@@ -390,49 +428,596 @@
   background-size: 100% 1px;
 }
 
-.at-out {
-  display: inline-grid;
-  overflow: hidden;
-  line-height: 1.2;
-}
-
-.at-out i {
-  grid-area: 1 / 1;
-  font-style: normal;
-}
-
-.at-out i + i {
-  transform: translate(-110%, 110%);
-}
-
 @media (prefers-reduced-motion: no-preference) {
   .at-ul {
     transition: background-size 0.35s var(--at-settle);
   }
+}
 
-  .at-arrow {
-    display: inline-block;
+/* ---- Icons ----
+ * One line weight, and one teal dot that arrives a little later. An icon plays
+ * while the link, button or summary around it is hovered or focused. Elsewhere the
+ * element around it carries `data-icons`: it then plays on hover, and once when it
+ * first scrolls into view (`data-play`, src/scripts/motion.ts). The drawings and
+ * their `i-` parts are in src/lib/icons.ts. */
+.at-icon {
+  --at-late: 0.12s;
+  display: inline-block;
+  flex-shrink: 0;
+  overflow: visible;
+  vertical-align: -0.16em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.at-icon .i-dot {
+  fill: var(--at-primary-color);
+  stroke: none;
+}
+
+.at-icon-alert .i-dot {
+  fill: currentColor;
+}
+
+.at-icon :is(.i-dot, .i-bars path),
+.at-icon-busy path {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+}
+
+.at-icon
+  :is(.i-run, .i-orbit, .i-triangle, .i-bars, .i-dial, .i-minute, .i-hour),
+.at-icon-toggle :is(.i-move, .i-dot-turn) {
+  transform-origin: 12px 12px;
+}
+
+/* The arrow leaves at the top right and comes back from the bottom left. */
+.at-icon-out {
+  overflow: hidden;
+}
+
+.at-icon-play .i-rim {
+  opacity: 0.35;
+}
+
+.at-icon-play .i-run {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transform: rotate(-90deg);
+}
+
+.at-icon-play .i-triangle {
+  fill: currentColor;
+  stroke-width: 1;
+}
+
+.at-icon-play .i-bars {
+  opacity: 0;
+  transform: scale(0.6);
+}
+
+[open] > summary .at-icon-toggle :is(.i-move, .i-dot-turn) {
+  transform: rotate(90deg);
+}
+
+.at-icon-book .i-page {
+  opacity: 0;
+  transform-origin: 12px 0;
+}
+
+.at-icon-shelf .i-lean {
+  transform-origin: 19.8px 19.8px;
+}
+
+.at-icon-busy {
+  stroke-width: 2.6;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .at-icon-toggle :is(.i-move, .i-dot-turn) {
     transition: transform 0.35s var(--at-settle);
   }
 
-  a:is(:hover, :focus-visible) .at-arrow {
-    transform: translateX(5px);
+  .at-icon-toggle .i-dot-turn {
+    transition-delay: 0.1s;
   }
 
-  a:is(:hover, :focus-visible) .at-arrow-back {
-    transform: translateX(-5px);
+  .at-icon-play :is(.i-triangle, .i-bars) {
+    transition:
+      opacity 0.15s,
+      transform 0.35s var(--at-settle);
   }
 
-  .at-out i {
+  .at-icon:is(.at-icon-next, .at-icon-prev) .i-move {
     transition: transform 0.35s var(--at-settle);
   }
 
-  a:is(:hover, :focus-visible) .at-out i {
-    transform: translate(110%, -110%);
+  .at-icon:is(.at-icon-next, .at-icon-prev) .i-dot {
+    transition: transform 0.5s cubic-bezier(0.3, 1.5, 0.5, 1) var(--at-late);
   }
 
-  a:is(:hover, :focus-visible) .at-out i + i {
+  /* Sound levels while the search runs. */
+  .at-icon-busy path {
+    animation: at-level 0.62s ease-in-out calc(var(--i) * -0.17s) infinite
+      alternate;
+  }
+
+  :is(a, button, summary):is(:hover, :focus-visible),
+  [data-icons]:is(:hover, [data-play]) {
+    & .at-icon-search .i-move {
+      animation: at-i-look 0.8s var(--at-settle);
+    }
+
+    & .at-icon-search .i-dot {
+      animation: at-i-look 0.8s var(--at-settle) var(--at-late);
+    }
+
+    & .at-icon-play .i-run {
+      animation: at-i-run 0.9s var(--at-settle) both;
+    }
+
+    & .at-icon-play .i-orbit {
+      animation: at-i-turn 0.9s var(--at-settle);
+    }
+
+    & .at-icon-play .i-triangle {
+      opacity: 0;
+      transform: scale(0.6);
+    }
+
+    & .at-icon-play .i-bars {
+      opacity: 1;
+      transform: none;
+    }
+
+    & .at-icon-play .i-bars path {
+      animation: at-level 0.7s ease-in-out infinite alternate;
+    }
+
+    & .at-icon-play .i-bars path:nth-child(2) {
+      animation-delay: -0.45s;
+    }
+
+    & .at-icon-play .i-bars path:nth-child(3) {
+      animation-delay: -0.2s;
+    }
+
+    & .at-icon-play .i-bars path:nth-child(4) {
+      animation-delay: -0.6s;
+    }
+
+    & .at-icon-next :is(.i-move, .i-dot) {
+      transform: translateX(3px);
+    }
+
+    & .at-icon-prev :is(.i-move, .i-dot) {
+      transform: translateX(-3px);
+    }
+
+    & .at-icon-out .i-move {
+      animation: at-i-out 0.52s ease-in-out;
+    }
+
+    & .at-icon-out .i-dot {
+      animation: at-i-pop 0.6s ease-in-out var(--at-late);
+    }
+
+    & .at-icon-down .i-move {
+      animation: at-i-down 0.6s var(--at-settle);
+    }
+
+    & .at-icon-down .i-tray {
+      animation: at-i-dip 0.6s var(--at-settle);
+    }
+
+    & .at-icon-down .i-dot {
+      animation: at-i-hop 0.5s var(--at-settle) 0.2s;
+    }
+
+    & .at-icon .i-line {
+      animation: at-i-write 0.62s ease-in-out calc(var(--i) * 0.09s);
+    }
+
+    & .at-icon-text .i-dot {
+      animation: at-i-pop 0.62s ease-in-out 0.32s;
+    }
+
+    & .at-icon-time .i-dial {
+      animation: at-i-turn 1s var(--at-settle);
+    }
+
+    & .at-icon-time .i-minute {
+      animation: at-i-turn 0.9s var(--at-settle);
+    }
+
+    & .at-icon-time .i-hour {
+      animation: at-i-turn 1.2s var(--at-settle);
+    }
+
+    & .at-icon-book .i-page {
+      animation: at-i-page 0.7s ease-in-out;
+    }
+
+    & .at-icon-book .i-dot {
+      animation: at-i-hop 0.5s var(--at-settle) 0.42s;
+    }
+
+    & .at-icon-link .i-left {
+      animation: at-i-apart 0.6s var(--at-settle);
+    }
+
+    & .at-icon-link .i-right {
+      --at-side: -1;
+      animation: at-i-apart 0.6s var(--at-settle);
+    }
+
+    & .at-icon-link .i-dot {
+      animation: at-i-beat 0.5s var(--at-settle) 0.3s;
+    }
+
+    & .at-icon-mic .i-arc {
+      animation: at-i-write 0.7s ease-in-out;
+    }
+
+    & .at-icon-mic .i-dot {
+      animation: at-i-record 1.1s steps(1);
+    }
+
+    & .at-icon-shelf .i-lean {
+      animation: at-i-lean 0.8s var(--at-settle);
+    }
+
+    & .at-icon-shelf .i-dot {
+      animation: at-i-hop 0.5s var(--at-settle) 0.3s;
+    }
+
+    & .at-icon-pen .i-move {
+      animation: at-i-scribble 0.6s ease-in-out;
+    }
+
+    & .at-icon-pen .i-dot {
+      animation: at-i-pop 0.6s ease-in-out 0.3s;
+    }
+
+    & .at-icon-alert {
+      animation: at-i-shake 0.5s ease-in-out;
+    }
+
+    & .at-icon-alert .i-dot {
+      animation: at-i-drop 0.5s var(--at-settle) 0.2s backwards;
+    }
+  }
+}
+
+@keyframes at-i-look {
+  25% {
+    transform: translate(1.8px, -1.4px);
+  }
+
+  55% {
+    transform: translate(-1.6px, 0.4px);
+  }
+
+  80% {
+    transform: translate(0.6px, 1px);
+  }
+}
+
+@keyframes at-i-run {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes at-i-turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes at-i-out {
+  40% {
+    opacity: 0;
+    transform: translate(9px, -9px);
+  }
+
+  41% {
+    opacity: 0;
+    transform: translate(-9px, 9px);
+  }
+}
+
+@keyframes at-i-pop {
+  35% {
+    transform: scale(0);
+  }
+
+  72% {
+    transform: scale(1.35);
+  }
+}
+
+@keyframes at-i-down {
+  35% {
+    transform: translateY(2.6px);
+  }
+}
+
+@keyframes at-i-dip {
+  35% {
+    transform: translateY(1.2px);
+  }
+}
+
+@keyframes at-i-hop {
+  40% {
+    transform: translateY(-3px);
+  }
+}
+
+/* The line runs out at its end, then is written again from its start. */
+@keyframes at-i-write {
+  0%,
+  to {
+    stroke-dasharray: 1 3;
+    stroke-dashoffset: 0;
+  }
+
+  38% {
+    stroke-dasharray: 1 3;
+    stroke-dashoffset: -1.15;
+  }
+
+  38.1% {
+    stroke-dasharray: 1 3;
+    stroke-dashoffset: 1.15;
+  }
+}
+
+@keyframes at-i-page {
+  0% {
+    opacity: 0;
+    transform: scaleX(1);
+  }
+
+  12%,
+  88% {
+    opacity: 1;
+  }
+
+  to {
+    opacity: 0;
+    transform: scaleX(-1);
+  }
+}
+
+@keyframes at-i-apart {
+  35% {
+    transform: translateX(calc(var(--at-side, 1) * -2px));
+  }
+
+  60% {
+    transform: translateX(calc(var(--at-side, 1) * 0.7px));
+  }
+}
+
+@keyframes at-i-beat {
+  40% {
+    transform: scale(1.5);
+  }
+}
+
+@keyframes at-i-record {
+  0%,
+  40%,
+  80% {
+    opacity: 0.15;
+  }
+
+  20%,
+  60%,
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes at-i-lean {
+  40% {
+    transform: rotate(19deg);
+  }
+
+  65% {
+    transform: rotate(-3deg);
+  }
+}
+
+@keyframes at-i-scribble {
+  20% {
+    transform: translate(1.6px, -0.6px);
+  }
+
+  45% {
+    transform: translate(0, 0.6px);
+  }
+
+  70% {
+    transform: translate(2.2px, -0.2px);
+  }
+}
+
+@keyframes at-i-shake {
+  20% {
+    transform: rotate(-5deg);
+  }
+
+  45% {
+    transform: rotate(4deg);
+  }
+
+  70% {
+    transform: rotate(-2deg);
+  }
+}
+
+@keyframes at-i-drop {
+  from {
+    opacity: 0;
+    transform: translateY(-5px);
+  }
+
+  65% {
+    opacity: 1;
+    transform: translateY(0.8px);
+  }
+}
+
+/* ---- Platform logos: each has one small movement and ends as the official logo ---- */
+/* The one-colour glyphs in the header take the platform's colour. */
+.at-ink {
+  transition: color 0.2s;
+}
+
+a:is(:hover, :focus-visible) .at-ink {
+  color: var(--brand);
+}
+
+:is(.at-ink, .at-tile) [class^="c-"] {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+}
+
+.c-orbit {
+  stroke-dasharray: 1.02 2;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  a:is(:hover, :focus-visible) {
+    & .c-orbit {
+      animation: at-c-orbit 0.9s ease-in-out;
+    }
+
+    & .c-planet {
+      animation: at-c-breathe 0.9s var(--at-settle);
+    }
+
+    & .c-wave {
+      animation: at-c-wave 0.8s ease-in-out calc((var(--i) - 1) * 0.16s);
+    }
+
+    & .c-arc {
+      animation: at-c-sound 0.6s ease-in-out calc(var(--i) * 0.13s);
+    }
+
+    & .c-triangle {
+      animation: at-c-play 0.6s var(--at-settle);
+    }
+
+    & .c-tv {
+      animation: at-c-rock 0.7s ease-in-out;
+    }
+
+    & .c-eye {
+      animation: at-c-blink 0.7s ease-in-out 0.1s;
+    }
+
+    & .c-character {
+      animation: at-c-hop 0.5s ease-out calc(var(--i) * 0.1s);
+    }
+
+    & .c-x {
+      animation: at-c-twist 0.6s ease-in-out;
+    }
+  }
+}
+
+@keyframes at-c-orbit {
+  0%,
+  to {
+    stroke-dashoffset: 0;
+  }
+
+  42% {
+    stroke-dashoffset: -1.03;
+  }
+
+  42.1% {
+    stroke-dashoffset: 1.03;
+  }
+}
+
+@keyframes at-c-breathe {
+  40% {
+    transform: scale(1.05);
+  }
+}
+
+@keyframes at-c-wave {
+  35% {
+    opacity: 0.25;
+    transform: scale(0.9);
+  }
+}
+
+@keyframes at-c-sound {
+  30% {
+    opacity: 0.2;
+  }
+}
+
+@keyframes at-c-play {
+  35% {
+    transform: translateX(1.2px) scale(1.22);
+  }
+}
+
+@keyframes at-c-rock {
+  20% {
+    transform: rotate(-6deg);
+  }
+
+  50% {
+    transform: rotate(5deg);
+  }
+
+  80% {
+    transform: rotate(-2deg);
+  }
+}
+
+@keyframes at-c-blink {
+  0%,
+  30%,
+  60%,
+  to {
     transform: none;
+  }
+
+  15%,
+  45% {
+    transform: scaleY(0.12);
+  }
+}
+
+@keyframes at-c-hop {
+  35% {
+    transform: translateY(-2.6px);
+  }
+
+  65% {
+    transform: translateY(0.5px);
+  }
+}
+
+@keyframes at-c-twist {
+  35% {
+    transform: rotate(-14deg) scale(0.84);
+  }
+
+  70% {
+    transform: rotate(3deg) scale(1.04);
   }
 }
 
@@ -757,15 +1342,7 @@
 }
 
 /* ---- Episode: transcript opens smoothly (at once where unsupported) ---- */
-.at-transcript[open] .at-transcript-marker {
-  transform: rotate(90deg);
-}
-
 @media (prefers-reduced-motion: no-preference) {
-  .at-transcript .at-transcript-marker {
-    transition: transform 0.35s var(--at-settle);
-  }
-
   .at-transcript::details-content {
     display: grid;
     grid-template-rows: 0fr;

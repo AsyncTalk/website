@@ -1,0 +1,44 @@
+---
+// The mark: five lines of code and a cursor on a black tile. When the link around
+// it is hovered or focused, the lines stand up one after another and become sound
+// levels ("Logo" in src/motion.css). It looks the same on the light and dark page.
+import {
+  brandColours,
+  codeLines,
+  codeLineWidth,
+  cursor,
+  markBackground,
+} from "../lib/brand";
+
+interface Props {
+  class?: string;
+}
+
+const { class: className = "size-8" } = Astro.props;
+---
+
+<svg
+  class:list={["at-mark shrink-0", className]}
+  viewBox="0 0 64 64"
+  aria-hidden="true"
+>
+  <rect width="64" height="64" rx="15" fill={markBackground}></rect>
+  {
+    codeLines.map((line) => (
+      <g
+        class="at-mark-line"
+        style={`--x:${line.x}px;--y:${line.y}px;--length:${line.length};--level-x:${line.levelX}px;--level:${line.level};--order:${line.order}`}
+      >
+        <path
+          d="M-23 0H23"
+          fill="none"
+          stroke={brandColours[line.colour]}
+          stroke-width={codeLineWidth}
+          stroke-linecap="round"
+        />
+      </g>
+    ))
+  }
+  <circle class="at-mark-cursor" cx={cursor.x} cy={cursor.y} r={cursor.r} fill="#fff"
+  ></circle>
+</svg>

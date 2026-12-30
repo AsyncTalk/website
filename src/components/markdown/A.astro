@@ -1,5 +1,5 @@
 ---
-import IconExternalLink from "../icons/external-link.astro";
+import Icon from "../Icon.astro";
 
 type Props = {
   href?: string;
@@ -18,7 +18,7 @@ const isExternalLink = href?.startsWith("http");
   <slot />
   {
     isExternalLink && (
-      <IconExternalLink className="scale-50 -translate-y-2 -translate-x-1 -mr-2 absolute top-0 -right-4" />
+      <Icon name="out" class="absolute -top-0.5 left-full ml-px size-3.5" />
     )
   }
 </a>
